@@ -342,6 +342,14 @@ function buildRightCard(entry, tone) {
         </div>
       </div>`;
 
+    case 'terms':
+      return `<div class="card" style="box-shadow:10px 10px 0 ${tone.shadow}">
+        ${cardHead('Site terms', 'Plain summary', tone)}
+        <div class="card-body">
+          ${checkRows(['Informational guides & tools', 'Official rules always win', 'Independent dMAT practice', 'Written quote before paid work'])}
+        </div>
+      </div>`;
+
     case 'privacy':
     default:
       return `<div class="card" style="box-shadow:10px 10px 0 ${tone.shadow}">
@@ -564,12 +572,18 @@ function renderCardHtml(entry) {
 </html>`;
 }
 
+const filter = process.argv.slice(2);
+const entries = filter.length ? PUBLIC_PAGES.filter((entry) => filter.includes(entry.key)) : PUBLIC_PAGES;
+if (filter.length && entries.length !== filter.length) {
+  throw new Error(`Unknown page key(s): ${filter.filter((key) => !entries.some((e) => e.key === key)).join(', ')}`);
+}
+
 const browser = await chromium.launch({ channel: process.env.CI ? undefined : 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await mkdir('public/social', { recursive: true });
 
 try {
-  for (const entry of PUBLIC_PAGES) {
+  for (const entry of entries) {
     await page.setContent(renderCardHtml(entry));
     await page.evaluate(() => document.fonts.ready);
     const overflow = await page.evaluate(() => ({

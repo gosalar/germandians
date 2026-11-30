@@ -113,6 +113,17 @@ const METADATA = {
     imageTone: 'cream',
     imageHighlights: ['No analytics scripts', 'Clear data controls'],
   },
+  terms: {
+    title: 'Terms of use | Germandians',
+    description: 'Terms for using the Germandians website, its free planning tools and dMAT practice material, and how written quotes apply to paid services.',
+    image: 'social/terms.png',
+    imageTitle: 'Terms of use',
+    imageSubtitle: 'Using this site, its tools and our written quotes',
+    imageAlt: 'Germandians: terms for using this website, its tools and written quotes',
+    imageKicker: 'Site terms',
+    imageTone: 'cream',
+    imageHighlights: ['Independent study tools', 'Written quote first'],
+  },
   budget: {
     title: 'Study budget planner | Germandians',
     description: 'Plan your own monthly living costs and one-off study expenses in euros and convert them to rupees at an exchange rate you enter, alongside official visa and application figures.',

@@ -116,7 +116,7 @@ for (const [width, height] of [[320, 900], [412, 891], [800, 1280], [1440, 900]]
     expect({ ...(await typography(page, answer)), size: await fontSize(answer) }).toEqual(presetRole);
     expect(await renderedFonts(page, answer)).toEqual(['BarlowSemiCondensed-Bold']);
 
-    for (const path of ['/about', '/community', '/learn-german', '/privacy', '/missing-typography-page']) {
+    for (const path of ['/about', '/community', '/learn-german', '/privacy', '/terms', '/missing-typography-page']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       expect(await typography(page, 'h1')).toEqual(heading);

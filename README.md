@@ -1,6 +1,6 @@
 # Germandians website
 
-Landing page, German grade conversion, a beginner's guide to master's requirements, a dMAT guide and practice tests, an application plan, a credit-matching worksheet, a study budget planner, an SOP planner, a German words glossary, an arrival checklist, a guide for parents, questions to ask an adviser before paying, About us, Community and Learn German pages, and a privacy note for Germandians. The grade check and the requirements questions start empty and do not predict admission or recommend universities.
+Landing page, German grade conversion, a beginner's guide to master's requirements, a dMAT guide and practice tests, an application plan, a credit-matching worksheet, a study budget planner, an SOP planner, a German words glossary, an arrival checklist, a guide for parents, questions to ask an adviser before paying, About us, Community and Learn German pages, a privacy note and terms of use for Germandians. The grade check and the requirements questions start empty and do not predict admission or recommend universities.
 
 ## Stack
 
@@ -33,7 +33,7 @@ npm run test:ux       # includes the dMAT guide, practice flows, clock and brows
 npm run test:recheck  # viewport sweep of a build you are already serving
 ```
 
-`npm run test:ux` builds two isolated production variants under `test-results/ux-builds/` and runs the Playwright suite in `tests/ux/` against them: 459 cases in 30 spec files. `playwright.ux.config.ts` chooses the specs for each variant. Locally the tests use your installed Chrome; CI uses Playwright's Chromium. No test sends a real enquiry.
+`npm run test:ux` builds two isolated production variants under `test-results/ux-builds/` and runs the Playwright suite in `tests/ux/` against them: 470 cases in 30 spec files. `playwright.ux.config.ts` chooses the specs for each variant. Locally the tests use your installed Chrome; CI uses Playwright's Chromium. No test sends a real enquiry.
 
 | Variant | What it pins |
 | --- | --- |
@@ -64,7 +64,7 @@ A focused spec is enough while a change stays inside one flow. Run the full `npm
 
 In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. To override the public site settings listed below, add repository variables under **Settings → Secrets and variables → Actions → Variables** before building.
 
-Pull requests targeting `main` run lint, the copy check, the dMAT bank check, TypeScript checks, a production build and Playwright tests. A successful push to `main` publishes `build/client/` at [gosalar.github.io/germandians](https://gosalar.github.io/germandians/). The workflow builds with `SITE_BASE_PATH` (default `/germandians/`) for both Vite assets and router links. The build places the prerendered pages at their artifact-relative paths, writes the SPA fallback as `404.html`, and writes `sitemap.xml` and `robots.txt`. To redeploy after changing a variable, run **Site CI and Pages deployment** manually on `main` from the Actions tab.
+Pull requests targeting `main` run lint, the copy check, the dMAT bank check, TypeScript checks, a production build and Playwright tests. A successful push to `main` publishes `build/client/` at [gosalar.github.io/germandians](https://gosalar.github.io/germandians/). The workflow builds with `SITE_BASE_PATH` (default `/germandians/`) for both Vite assets and router links. The build places the prerendered pages at their artifact-relative paths, writes the SPA fallback as `404.html`, and writes `sitemap.xml`, `robots.txt` and `llms.txt`. To redeploy after changing a variable, run **Site CI and Pages deployment** manually on `main` from the Actions tab.
 
 **Moving to a custom domain.** After the domain is bought and its DNS points at GitHub Pages (see GitHub's custom-domain documentation), set the domain under **Settings → Pages → Custom domain** and turn on **Enforce HTTPS**. Then set two repository variables: `SITE_BASE_PATH` to `/` and `VITE_SITE_ORIGIN` to the domain's HTTPS origin, for example `https://example.com`. A workflow deployment needs no `CNAME` file. Canonical URLs, sharing tags, the sitemap and `robots.txt` follow these two settings. A new business mailbox replaces `CONTACT.email` in `src/utils/constants.ts`; update the privacy note's description of the email provider at the same time.
 
@@ -153,14 +153,16 @@ The UX suite never uses the URLs in `constants.ts`. Its `endpoint` build sends t
 .github/workflows/pages.yml         # checks pull requests and pushes to main; deploys main to GitHub Pages
 .github/workflows/sources.yml       # weekly and manual official-source check
 config/.env.example                 # public site settings; copy to config/.env.local
-public/                             # favicon and social preview images (copied as-is into the build)
-react-router.config.ts              # base path and prerendered pages; writes 404.html, sitemap.xml and robots.txt after the build
+public/                             # favicon, app icons, manifest.json and social preview images (copied into build)
+react-router.config.ts              # base path and prerendered pages; writes 404.html, sitemap.xml, robots.txt and llms.txt after the build
 vite.config.ts                      # production-mode guard, reads settings from config/, build year, UX test endpoints
 playwright.ux.config.ts             # the UX suite: two build variants and the specs each one runs
 playwright.recheck.config.ts        # viewport sweep of a build you serve yourself
 scripts/build.mjs                   # production build: settings warnings and build year, then the React Router build
 scripts/serve.mjs                   # static server for npm run preview and the UX suite
 scripts/site-base.ts                # validates SITE_BASE_PATH
+scripts/llms-txt.ts                 # generates llms.txt from PUBLIC_PAGES and shared facts
+scripts/generate-icons.mjs          # regenerates public/apple-touch-icon.png, icon-192.png and icon-512.png
 scripts/generate-social.mjs         # regenerates public/social/*.png from PUBLIC_PAGES with local fonts
 scripts/check-sources.mjs           # compares live official pages in SOURCES against scripts/sources-snapshot.json
 scripts/sources-snapshot.json       # HTTP status and content hash of each official page when last reviewed
@@ -197,6 +199,7 @@ src/
 │   ├── ChoosingHelp/               # six questions to ask any adviser, with Germandians' answers read from shared constants
 │   ├── Parents/                    # guide for parents: costs, blocked account, scope of help, fee timing
 │   ├── Privacy/                    # standalone privacy note
+│   ├── Terms/                      # standalone terms of use
 │   └── ErrorPage/                  # 404 and route errors; copy in data.ts
 ├── components/
 │   ├── Contact/                    # shared enquiry form for /, /check, /requirements, /dmat and /dmat/practice

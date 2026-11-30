@@ -28,5 +28,6 @@ export const FOOTER_LINKS = [
   PAGE_LINKS.choosingHelp,
   PAGE_LINKS.parents,
   PAGE_LINKS.privacy,
+  PAGE_LINKS.terms,
   { destination: DESTINATIONS.backToTop, label: 'Back to top' },
 ] as const;

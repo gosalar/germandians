@@ -1,0 +1,108 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+.main {
+  padding: clamp(48px, 8vw, 104px) clamp(20px, 5vw, 72px) clamp(72px, 10vw, 120px);
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: t.$ink;
+}
+
+.updated {
+  margin: 0;
+  font-family: t.$font-label;
+  font-weight: 600;
+  font-size: 16px;
+  color: t.$ink-muted;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heading {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 800;
+  font-size: clamp(24px, 2.6vw, 30px);
+  line-height: 1.15;
+  color: t.$navy;
+}
+
+.text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.plain {
+  margin: 0;
+}
+
+.placeholder {
+  background: t.$highlight;
+  color: t.$navy;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.email {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  > li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+}
+
+.bullet {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 2px;
+
+  &[data-color='navy'] {
+    background: t.$navy;
+  }
+}
+
+.footer {
+  padding-top: 28px;
+  border-top: 2px solid t.$navy;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  font-size: 17px;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.backToForm {
+  font-weight: 700;
+  @include m.touch-area;
+}

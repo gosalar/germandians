@@ -30,7 +30,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <link rel="preload" href={hankenLatin} as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Tints the browser toolbar on Android phones and tablets to the nav's paper colour. */}
         <meta name="theme-color" content="#f7f5ef" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+        <link rel="apple-touch-icon" sizes="180x180" href={`${import.meta.env.BASE_URL}apple-touch-icon.png`} />
+        <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.json`} />
         <Meta />
         <Links />
         <ColorSchemeScript forceColorScheme="light" />

@@ -225,9 +225,14 @@ export default function Privacy() {
 
           <div className={styles.footer}>
             <span>Questions about this note: {emailLink}</span>
-            <Link to={{ pathname: ROUTES.home, hash: SECTIONS.contactForm }} className={styles.backToForm}>
-              Back to the form
-            </Link>
+            <div className={styles.footerLinks}>
+              <Link to={ROUTES.terms} className={styles.backToForm}>
+                Terms of use
+              </Link>
+              <Link to={{ pathname: ROUTES.home, hash: SECTIONS.contactForm }} className={styles.backToForm}>
+                Back to the form
+              </Link>
+            </div>
           </div>
         </article>
         </ContentContainer>

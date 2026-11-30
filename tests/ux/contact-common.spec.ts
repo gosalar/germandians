@@ -201,3 +201,32 @@ test('the community page offers a WhatsApp join link only when an invitation is 
     await expect(main.getByRole('link', { name: 'Ask about the WhatsApp community on Instagram' })).toHaveAttribute('href', 'https://instagram.com/germandians');
   }
 });
+
+test('terms of use follow configuration, state shared policy terms and link to privacy', async ({ page }, testInfo) => {
+  const configured = testInfo.project.name === 'endpoint';
+  await page.goto('/terms');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  const main = page.getByRole('main');
+  await expect(main).not.toContainText(/\[|\]|,\s*\.|\s+\./);
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Terms of use');
+  await expect(main).toContainText('Universities make every admission decision themselves.');
+  await expect(main).toContainText('€0 service fee until you’re admitted, under the standard arrangement.');
+  await expect(main).toContainText('Not affiliated with or endorsed by g.a.s.t., which runs the dMAT.');
+
+  const operatorSection = main.locator('section').filter({
+    has: page.getByRole('heading', { level: 2, name: 'Who operates this site', exact: true }),
+  });
+  if (configured) {
+    await expect(operatorSection.locator('p').first()).toHaveText(
+      'Germandians is operated by Test Operator Example, Test Street 1, 00000 Testville.',
+    );
+  } else {
+    await expect(operatorSection.locator('p')).toHaveCount(1);
+    await expect(operatorSection).not.toContainText(/operated by|Postal address|Test Operator Example|Test Street 1/i);
+  }
+
+  await main.getByRole('link', { name: 'Privacy note', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/privacy\/?$/);
+  await main.getByRole('link', { name: 'Terms of use', exact: true }).click();
+  await expect(page).toHaveURL(/\/terms\/?$/);
+});

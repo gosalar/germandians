@@ -1,6 +1,7 @@
 import { copyFile, mkdir, rename, rmdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Config } from '@react-router/dev/config';
+import { buildLlmsTxt } from './scripts/llms-txt.ts';
 import { siteBase } from './scripts/site-base.ts';
 import { loadEnv } from 'vite';
 import { PUBLIC_PAGES } from './src/utils/publicPages.ts';
@@ -52,5 +53,6 @@ export default {
     const entries = sitemapPages.map((page) => `<url><loc>${absolute(page === homePath ? '' : `${page}/`)}</loc></url>`).join('\n');
     await writeFile(path.join(client, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`);
     await writeFile(path.join(client, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${absolute('sitemap.xml')}\n`);
+    await writeFile(path.join(client, 'llms.txt'), buildLlmsTxt(absolute));
   },
 } satisfies Config;

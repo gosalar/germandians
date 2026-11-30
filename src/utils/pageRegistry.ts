@@ -89,6 +89,15 @@ export const PAGE_REGISTRY = [
     sections: [],
   },
   {
+    key: 'terms',
+    path: '/terms',
+    file: 'routes/terms.tsx',
+    shell: 'minimal',
+    prerender: true,
+    sitemap: true,
+    sections: [],
+  },
+  {
     key: 'budget',
     path: '/budget',
     file: 'routes/budget.tsx',
