@@ -8,6 +8,52 @@ import { UX_ENDPOINTS } from './endpoints';
 
 const FORBIDDEN_WORDS = /\b(eligible|meets|enough|qualifies)\b/i;
 
+test('two tabs can add distinct areas from an empty worksheet and keep rapid field edits', async ({ page, context }) => {
+  const other = await context.newPage();
+  for (const tab of [page, other]) {
+    await tab.goto('/credit-match');
+    await tab.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  }
+  const addArea = async (tab: Page, name: string) => {
+    await tab.getByLabel('Subject area', { exact: true }).fill(name);
+    await tab.getByLabel('Required credits', { exact: true }).fill('12');
+    await tab.getByRole('button', { name: 'Add subject area', exact: true }).click();
+  };
+  await Promise.all([addArea(page, 'Mathematics'), addArea(other, 'Systems')]);
+  await page.bringToFront();
+  await expect(page.getByLabel('Subject area', { exact: true })).toBeFocused();
+  const university = page.getByLabel('University (optional)', { exact: true });
+  await university.pressSequentially('Example university');
+  await expect(university).toHaveValue('Example university');
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Example university');
+  await page.reload();
+  await expect(university).toHaveValue('Example university');
+  const summary = page.getByTestId('area-summary-table');
+  await expect(summary).toContainText('Mathematics');
+  await expect(summary).toContainText('Systems');
+});
+
+test('clearing a worksheet with an intervening change keeps the other tab’s saved entries', async ({ page, context }) => {
+  await page.goto('/credit-match');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  const university = page.getByLabel('University (optional)', { exact: true });
+  await university.fill('Example university');
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Example university');
+  const other = await context.newPage();
+  await other.goto('/credit-match');
+  await expect(other.getByLabel('University (optional)', { exact: true })).toHaveValue('Example university');
+  await page.getByRole('button', { name: 'Clear my entries', exact: true }).click();
+  await other.getByLabel('Master’s programme (optional)', { exact: true }).fill('Engineering');
+  await expect.poll(() => other.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Engineering');
+  await page.getByRole('button', { name: 'Yes, clear', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Use saved version' })).toBeVisible();
+  await other.reload();
+  await expect(other.getByLabel('Master’s programme (optional)', { exact: true })).toHaveValue('Engineering');
+  await page.getByRole('button', { name: 'Use saved version' }).click();
+  await expect(university).toHaveValue('Example university');
+  await expect(page.getByLabel('Master’s programme (optional)', { exact: true })).toHaveValue('Engineering');
+});
+
 function trackRuntimeErrors(page: Page) {
   const issues: string[] = [];
   page.on('pageerror', (error) => {

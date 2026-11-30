@@ -282,6 +282,57 @@ test('warns when clearing saved budget entries fails', async ({ page }) => {
   await expect(page.getByText('All budget entries cleared.')).toBeHidden();
 });
 
+test('keeps custom costs added independently in two budget tabs', async ({ page, context }) => {
+  const other = await context.newPage();
+  // A background tab can act on its last rendered worksheet before receiving a storage event.
+  await other.addInitScript(() => {
+    window.addEventListener('storage', (event) => event.stopImmediatePropagation(), true);
+  });
+  await Promise.all([page.goto('/budget'), other.goto('/budget')]);
+  await Promise.all([ready(page), ready(other)]);
+
+  const add = { name: 'Add another one-off cost' };
+  await page.getByRole('button', add).click();
+  await page.getByLabel('Item 1 description').fill('Rail ticket');
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Rail ticket');
+  await other.getByRole('button', add).click();
+  const descriptions = other.getByRole('textbox', { name: /^Item \d+ description$/ });
+  await expect(descriptions).toHaveCount(2);
+  await descriptions.and(other.locator('input[value=""]')).fill('Desk lamp');
+  await expect.poll(() => other.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Desk lamp');
+
+  await page.reload();
+  await ready(page);
+  const savedDescriptions = page.getByRole('textbox', { name: /^Item \d+ description$/ });
+  await expect(savedDescriptions.and(page.locator('input[value="Rail ticket"]'))).toHaveCount(1);
+  await expect(savedDescriptions.and(page.locator('input[value="Desk lamp"]'))).toHaveCount(1);
+});
+
+test('preserves both versions when two budget tabs edit the same amount', async ({ page, context }) => {
+  const other = await context.newPage();
+  await other.addInitScript(() => {
+    window.addEventListener('storage', (event) => event.stopImmediatePropagation(), true);
+  });
+  await Promise.all([page.goto('/budget'), other.goto('/budget')]);
+  await Promise.all([ready(page), ready(other)]);
+  const rent = 'Monthly rent and utilities (€)';
+  await page.getByLabel(rent).fill('510');
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('510');
+  await other.getByLabel(rent).fill('580');
+
+  const keepLocal = other.getByRole('button', { name: 'Keep this tab’s changes' });
+  await expect(keepLocal).toBeVisible();
+  await expect(other.getByLabel(rent)).toHaveValue('580');
+  await page.reload();
+  await ready(page);
+  await expect(page.getByLabel(rent)).toHaveValue('510');
+  await keepLocal.click();
+  await expect.poll(() => other.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('580');
+  await page.reload();
+  await ready(page);
+  await expect(page.getByLabel(rent)).toHaveValue('580');
+});
+
 test('compact total includes an unconverted APS fee', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/budget');

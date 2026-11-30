@@ -28,16 +28,19 @@ import type { RequirementTopicId } from './topics';
 export const STEP_LABELS = ['do-next', 'check', 'find-out', 'does-not-apply'] as const;
 export type StepLabel = (typeof STEP_LABELS)[number];
 
-/** The eight dMAT outcomes, in the order the rule is read (scope section 7, "dMAT outcome"; the first match decides). */
+/** The dMAT outcomes. A reported exemption takes precedence over an unresolved question. */
 export const DMAT_OUTCOME_IDS = [
-  'aps-completed', // 1. APS certificate received → does-not-apply
-  'other-field', // 2. Field is "Something else" → does-not-apply
-  'transition', // 3. Follow-up B is "Yes" → does-not-apply
-  'confirmed-programme', // 4. Follow-up C is "Yes" → check
-  'early-semesters', // 5. Follow-up A is "Yes" → check
-  'mixed-degree', // 6. Field is "A mix" → check
-  'may-need', // 7. Field is on the list and nothing above matched → do-next
-  'unknown', // 8. Field "Not sure", or field unanswered and APS answered → find-out
+  'aps-completed',
+  'other-field',
+  'transition',
+  'passed-jee',
+  'confirmed-programme',
+  'early-semesters',
+  'jee-unknown',
+  'exemption-unknown',
+  'mixed-degree',
+  'may-need',
+  'unknown',
 ] as const;
 export type DmatOutcomeId = (typeof DMAT_OUTCOME_IDS)[number];
 
@@ -83,6 +86,7 @@ const FOLLOW_UP_SHOWS: { readonly [Id in FollowUpId]: (answers: RequirementsAnsw
     answers.stage === 'still-studying' && fieldIsOpen(answers) && (answers.length === '3-year' || answers.length === '4-year'),
   // C: an unanswered APS question still shows it; only a reported certificate settles dMAT first.
   confirmedProgramme: (answers) => fieldIsOpen(answers) && answers.aps !== 'certificate',
+  jee: (answers) => fieldIsOpen(answers) && answers.aps !== 'certificate',
   // B: only an application already made can predate the transition date.
   apsDate: (answers) => answers.aps === 'applied' && fieldIsOpen(answers),
 };
@@ -124,16 +128,19 @@ export function withAnswer<Id extends AnswerId>(
 }
 
 // ---------------------------------------------------------------------------------------------------
-// dMAT outcome (plan 10.3, scope section 7). First match wins; only an explicit "yes" on a follow-up
-// matches rows 3 to 5, so "not sure", "no" or no answer falls through.
+// dMAT outcome. A positive exemption settles the test question. An explicit unknown gets a check
+// before any decision about registration.
 
 /** The label each dMAT outcome gives its step. */
 const DMAT_OUTCOME_LABEL: { readonly [Id in DmatOutcomeId]: StepLabel } = {
   'aps-completed': 'does-not-apply',
   'other-field': 'does-not-apply',
   transition: 'does-not-apply',
+  'passed-jee': 'does-not-apply',
   'confirmed-programme': 'check',
   'early-semesters': 'check',
+  'jee-unknown': 'find-out',
+  'exemption-unknown': 'find-out',
   'mixed-degree': 'check',
   'may-need': 'do-next',
   unknown: 'find-out',
@@ -145,8 +152,11 @@ export function dmatOutcome(answers: RequirementsAnswers): DmatOutcomeId | null 
   if (given.aps === 'certificate') return 'aps-completed';
   if (given.field === 'other-field') return 'other-field';
   if (given.apsDate === 'yes') return 'transition';
+  if (given.jee === 'yes') return 'passed-jee';
   if (given.confirmedProgramme === 'yes') return 'confirmed-programme';
   if (given.semesters === 'yes') return 'early-semesters';
+  if (given.jee === NOT_SURE) return 'jee-unknown';
+  if (given.apsDate === NOT_SURE || given.confirmedProgramme === NOT_SURE || given.semesters === NOT_SURE) return 'exemption-unknown';
   if (given.field === 'mix') return 'mixed-degree';
   if (given.field === 'dmat-field') return 'may-need';
   if (given.field === NOT_SURE) return 'unknown';

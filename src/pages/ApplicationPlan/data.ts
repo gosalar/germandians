@@ -1,4 +1,4 @@
-import { SOURCES, UNI_ASSIST } from '@/utils/applicationFacts';
+import { SOURCES, UNI_ASSIST, VPD } from '@/utils/applicationFacts';
 import type { ApplicationRoute, DocumentStatus, PlanDateEntry, PlannedProgramme } from '@/utils/applicationPlan';
 import { NO_LOGIN_NEEDED } from '@/utils/constants';
 import { REQUIREMENT_TOPIC_TITLES, requirementsHref } from '@/utils/requirements/topics';
@@ -18,7 +18,7 @@ export const APPLICATION_ROUTE_OPTIONS = [
   },
   {
     value: 'vpd',
-    label: 'A VPD (Vorprüfungsdokumentation, preliminary review documentation) from uni-assist, then the university',
+    label: 'Direct to the university with a separate VPD request to uni-assist',
     guideHref: requirementsHref('applying'),
     guideLabel: REQUIREMENT_TOPIC_TITLES.applying,
   },
@@ -58,7 +58,7 @@ export const APPLICATION_PLAN_COPY = {
   guidance: {
     uniAssist: UNI_ASSIST.about,
     uniAssistSource: UNI_ASSIST.source,
-    vpd: 'A VPD (Vorprüfungsdokumentation, preliminary review documentation) is a certificate from uni-assist stating how it evaluates your certificates and rates your grade in the German grading system.',
+    vpd: `${VPD.about} ${VPD.deadlines}`,
     vpdSource: SOURCES.vpd,
     datesNote: 'Read every intake, application route, date and required document directly on each programme’s admission page.',
     applyingLinkLabel: REQUIREMENT_TOPIC_TITLES.applying,

@@ -41,7 +41,7 @@ node tests/ux/build.mjs && npx playwright test --config playwright.ux.config.ts 
 
 A focused spec is enough while a change stays inside one flow. Run the full `npm run test:ux` when a change spans shared behaviour, or when one spec cannot cover the risk. Playwright serves the two variants on ports 5603 and 5604 by default, or on `UX_PORT_BASE` and `UX_PORT_BASE + 1` when `UX_PORT_BASE` is set.
 
-The suite has 446 cases across its two variants. The dMAT specs cover guide navigation, all three practice modes, the four mocks, keyboard answers, the clock, local storage, legacy v1 figure sessions, the practice record, attempt history and a test screen that fails to load. The SOP planner spec covers multi-tab saving, conflict recovery and the missing Web Locks fallback; the application plan spec covers programme removal confirmation; the sheet-retry spec checks both Apps Scripts in an offline VM harness; and the application plan and credit-matching specs include blocked saves and blocked clears. The arrival checklist, choosing-help and parents specs cover those pages.
+The suite has 459 cases across its two variants. The requirements checks cover the JEE exemption, the optional enquiry summary and VPD deadlines. The dMAT specs cover guide navigation, all three practice modes, the four mocks, keyboard answers, the clock, local storage, legacy v1 figure sessions, the practice record, attempt history and a test screen that fails to load. The student tool specs exercise independent edits and conflicts in two tabs, the fallback when Web Locks are unavailable, and blocked saves and clears. The SOP planner has separate tests for conflict recovery. The sheet-retry spec checks both Apps Scripts in an offline VM harness.
 
 `npm run test:recheck` runs the same viewport sweep against a build you serve yourself, by default at `http://localhost:5611/germandians` (set `RECHECK_BASE_URL` for another address). Use it for the Pages subpath: build with `SITE_BASE_PATH=/germandians/`, copy `build/client/` into a `germandians` folder, copy its `404.html` into the parent as well (GitHub Pages answers a project site's missing paths with that site's `404.html`), and serve the parent with `node scripts/serve.mjs <parent> 5611`.
 
@@ -144,6 +144,7 @@ src/
 │   ├── Contact/                    # shared enquiry form for /, /check, /requirements, /dmat and /dmat/practice
 │   ├── CommunityBand/, MentoringOffer/  # reusable community and service sections
 │   ├── ContentContainer/, MinimalNav/, PageHeader/  # shared layout pieces
+│   ├── DraftConflict/              # conflict message and version choices for saved worksheets and checklists
 │   └── SiteHeader (with NavGroup), SiteFooter, MobileActionBar, SkipLink, Brand, HomeSectionLink, SourceNote, DmatNote
 ├── contexts/PageChrome/            # menu state, hero/form visibility and immersive practice screens
 ├── contexts/VisitAnswers/          # marks typed on /check and answers given on /requirements, kept in memory for the visit
@@ -158,6 +159,7 @@ src/
                                     # /check and /requirements); requirements/ (topics, questions, logic);
                                     # dmat/ (session timing, marking, history and storage); budget/ (budget totals and storage);
                                     # applicationPlan/ (programme planning and export); creditMatch/ (course mappings and export);
+                                    # useSharedDraft, mergeDraft and draftLock (coordinate local worksheet edits);
                                     # sopPlanner/ (word counts, stock-phrase check and locked multi-tab storage);
                                     # metadata, publicSite, contactSettings, styles
 ```

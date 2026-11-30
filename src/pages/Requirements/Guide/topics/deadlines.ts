@@ -1,4 +1,4 @@
-import { DMAT, SOURCES } from '@/utils/applicationFacts';
+import { DMAT, SOURCES, VPD } from '@/utils/applicationFacts';
 import { REQUIREMENT_TOPIC_TITLES } from '@/utils/requirements/topics';
 
 import type { StandardTopic } from '../types';
@@ -15,12 +15,13 @@ export const deadlines = {
     'On each programme’s page, find the semester or semesters it starts in.',
     'Note the application window and the deadline for your applicant group, such as applicants from outside the EU.',
     'Note any separate deadlines for documents, test results and enrolment.',
-    'If the programme uses uni-assist or a VPD (both explained under How to apply), plan that step so it is done before the university’s deadline.',
+    `For the VPD route explained under How to apply, follow the programme’s own timetable. ${VPD.deadlines}`,
     'Write each date down with the link to the page it came from, and check that page again before you apply.',
   ],
   sources: [
     SOURCES.masters,
     SOURCES.tumInformatics,
+    SOURCES.tumVpd,
     SOURCES.rwthSse,
     SOURCES.apsFaqs,
     SOURCES.tumAps,
@@ -40,8 +41,13 @@ export const deadlines = {
     },
     {
       heading: 'Example: a programme with two intakes',
-      body: 'TUM’s MSc Informatics starts in the summer or winter semester. Its application period is 1 February to 31 May for the winter semester and 1 October to 30 November for the summer semester, and TUM recommends that applicants who need a visa apply between 1 February and 31 March for the winter semester, or during October for the summer semester. The page says missing application documents cannot be submitted after the official deadline.',
+      body: 'TUM’s MSc Informatics starts in the summer or winter semester. Its application period is 1 February to 31 May for the winter semester and 1 October to 30 November for the summer semester, and TUM recommends that applicants who need a visa apply between 1 February and 31 March for the winter semester, or during October for the summer semester.',
       source: SOURCES.tumInformatics,
+    },
+    {
+      heading: 'Example: TUM’s deadline for a pending VPD',
+      body: VPD.tumExample,
+      source: SOURCES.tumVpd,
     },
     {
       heading: 'Example: a programme with one intake',

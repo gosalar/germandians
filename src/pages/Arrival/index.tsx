@@ -1,12 +1,14 @@
 import { Button, Checkbox } from '@mantine/core';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import ContentContainer from '@/components/ContentContainer';
+import DraftConflict from '@/components/DraftConflict';
 import HomeSectionLink from '@/components/HomeSectionLink';
 import PageHeader from '@/components/PageHeader';
 import SourceNote from '@/components/SourceNote';
 import { SECTIONS, hashLink } from '@/utils/constants';
+import { useSharedDraft } from '@/utils/useSharedDraft';
 
 import { summarizeArrivalProgress, toggleArrivalItem } from './checklist';
 import {
@@ -17,54 +19,8 @@ import {
   PROGRESS_COPY,
   type ArrivalItem,
 } from './data';
-import {
-  clearArrivalProgress,
-  readArrivalProgress,
-  writeArrivalProgress,
-  type ArrivalItemId,
-} from './storage';
+import { arrivalDraft, type ArrivalItemId } from './storage';
 import styles from './styles.module.scss';
-
-interface ChecklistState {
-  ticked: ArrivalItemId[];
-  storageFailed: boolean;
-  clearedNotice: boolean;
-}
-
-type ChecklistAction =
-  | { type: 'load'; ticked: ArrivalItemId[]; failed: boolean }
-  | { type: 'set'; ticked: ArrivalItemId[]; failed: boolean }
-  | { type: 'clear'; failed: boolean };
-
-const initialState: ChecklistState = {
-  ticked: [],
-  storageFailed: false,
-  clearedNotice: false,
-};
-
-function reducer(state: ChecklistState, action: ChecklistAction): ChecklistState {
-  switch (action.type) {
-    case 'load':
-      return {
-        ticked: action.ticked,
-        storageFailed: state.storageFailed || action.failed,
-        clearedNotice: false,
-      };
-    case 'set':
-      return {
-        ticked: action.ticked,
-        storageFailed: state.storageFailed || action.failed,
-        clearedNotice: false,
-      };
-    case 'clear':
-      return {
-        ticked: [],
-        storageFailed: state.storageFailed || action.failed,
-        // Never announce a clear that the browser did not carry out.
-        clearedNotice: !action.failed,
-      };
-  }
-}
 
 interface ChecklistCardProps {
   item: ArrivalItem;
@@ -215,23 +171,18 @@ function ChecklistCard({ item, number, isTicked, onToggle }: ChecklistCardProps)
 }
 
 export default function Arrival() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-
-  useEffect(() => {
-    const { ticked, failed } = readArrivalProgress();
-    dispatch({ type: 'load', ticked, failed });
-  }, []);
-
-  const tickedSet = new Set(state.ticked);
-  const summary = summarizeArrivalProgress(state.ticked, ARRIVAL_ITEMS.length);
+  const { value: ticked, change, clear, conflict, failed, useSaved, keepMine } = useSharedDraft(arrivalDraft);
+  const [clearedNotice, setClearedNotice] = useState(false);
+  const tickedSet = new Set(ticked);
+  const summary = summarizeArrivalProgress(ticked, ARRIVAL_ITEMS.length);
 
   const handleToggle = (id: ArrivalItemId) => {
-    const next = toggleArrivalItem(state.ticked, id);
-    const saved = writeArrivalProgress(next);
-    dispatch({ type: 'set', ticked: next, failed: !saved });
+    setClearedNotice(false);
+    change(toggleArrivalItem(ticked, id));
   };
 
-  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearBasis, setClearBasis] = useState<ArrivalItemId[] | null>(null);
+  const confirmingClear = clearBasis !== null;
   const clearButtonRef = useRef<HTMLButtonElement>(null);
   const confirmYesRef = useRef<HTMLButtonElement>(null);
   const returnFocusToClear = useRef(false);
@@ -247,19 +198,19 @@ export default function Arrival() {
   }, [confirmingClear]);
 
   const handleClear = () => {
-    setConfirmingClear(true);
+    setClearBasis(ticked);
   };
 
   const handleCancelClear = () => {
     returnFocusToClear.current = true;
-    setConfirmingClear(false);
+    setClearBasis(null);
   };
 
-  const handleConfirmClear = () => {
-    const cleared = clearArrivalProgress();
-    dispatch({ type: 'clear', failed: !cleared });
-    returnFocusToClear.current = true;
-    setConfirmingClear(false);
+  const handleConfirmClear = async () => {
+    if (!clearBasis) return;
+    handleCancelClear();
+    const result = await clear(clearBasis);
+    setClearedNotice(result === 'saved');
   };
 
   const handlePrint = () => {
@@ -336,7 +287,8 @@ export default function Arrival() {
 
                 <p className={styles.storageNote}>{PROGRESS_COPY.storageNote}</p>
 
-                {state.storageFailed ? (
+                {conflict ? <DraftConflict onUseSaved={useSaved} onKeepMine={keepMine} /> : null}
+                {failed ? (
                   <p role="alert" className={styles.storageWarning}>
                     {PROGRESS_COPY.storageUnavailable}
                   </p>
@@ -390,7 +342,7 @@ export default function Arrival() {
                 ) : null}
 
                 <p role="status" aria-live="polite" className={styles.clearStatus}>
-                  {state.clearedNotice ? PROGRESS_COPY.clearedStatus : ''}
+                  {clearedNotice && ticked.length === 0 ? PROGRESS_COPY.clearedStatus : ''}
                 </p>
               </div>
               <div aria-hidden="true" className={styles.tearEdge} />

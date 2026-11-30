@@ -3,7 +3,6 @@ export {
   EMPTY_WORKSHEET,
   addCourse,
   addSubjectArea,
-  createEntryId,
   formatCredits,
   isWorksheetEmpty,
   parseCreditNumber,
@@ -18,7 +17,7 @@ export {
   updateSubjectArea,
 } from './logic.ts';
 export {
-  CREDIT_INPUT_LENGTHS, STORAGE_KEY, clearWorksheet, readWorksheet, validWorksheet, writeWorksheet,
+  CREDIT_INPUT_LENGTHS, STORAGE_KEY, clearWorksheet, readWorksheet, validWorksheet, worksheetDraft, writeWorksheet,
 } from './storage.ts';
 export type {
   AreaMappedCourse,

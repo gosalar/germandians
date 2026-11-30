@@ -1,4 +1,4 @@
-import { DMAT, HOUSING, SOURCES, type OfficialSource } from '@/utils/applicationFacts';
+import { DMAT, HOUSING, SOURCES, VPD, type OfficialSource } from '@/utils/applicationFacts';
 import { ARRIVAL_SUPPORT } from '@/utils/constants';
 
 export const JOURNEY_COPY = {
@@ -128,7 +128,7 @@ export const MONTHS: JourneyMonth[] = [
       },
       {
         strand: 'uni-assist / VPD',
-        text: 'uni-assist says a VPD usually takes 4 to 6 weeks and advises requesting it at least 8 weeks before the deadline. You then send it to the university with your application.',
+        text: `uni-assist says a VPD usually takes 4 to 6 weeks and advises requesting it at least 8 weeks before the deadline. ${VPD.deadlines}`,
         source: SOURCES.vpd,
       },
     ],

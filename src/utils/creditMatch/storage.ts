@@ -1,3 +1,4 @@
+import { EMPTY_WORKSHEET, isWorksheetEmpty } from './logic.ts';
 import type {
   CourseAreaAllocation,
   CourseEntry,
@@ -146,3 +147,15 @@ export function clearWorksheet(): boolean {
     return false;
   }
 }
+
+export const worksheetDraft = {
+  key: STORAGE_KEY,
+  empty: () => EMPTY_WORKSHEET,
+  read: () => {
+    const { worksheet, failed } = readWorksheet();
+    return { value: worksheet ?? EMPTY_WORKSHEET, failed };
+  },
+  write: (worksheet: CreditMatchWorksheet) =>
+    isWorksheetEmpty(worksheet) ? clearWorksheet() : writeWorksheet(worksheet),
+  valid: validWorksheet,
+};

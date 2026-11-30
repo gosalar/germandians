@@ -1,3 +1,4 @@
+import { createItemId } from '../createItemId.ts';
 import type {
   AreaMappedCourse,
   AreaSummary,
@@ -64,15 +65,6 @@ export function isWorksheetEmpty(worksheet: CreditMatchWorksheet): boolean {
     worksheet.context.programme.trim() === '' &&
     worksheet.context.programmeUrl.trim() === ''
   );
-}
-
-export function createEntryId(prefix: 'area' | 'course', existingIds: readonly string[]): string {
-  const used = new Set(existingIds);
-  let counter = existingIds.length + 1;
-  while (used.has(`${prefix}-${counter}`)) {
-    counter += 1;
-  }
-  return `${prefix}-${counter}`;
 }
 
 export function summariseWorksheet(worksheet: CreditMatchWorksheet): WorksheetSummary {
@@ -230,10 +222,7 @@ export function addSubjectArea(
   name: string,
   requiredCredits: string,
 ): CreditMatchWorksheet {
-  const id = createEntryId(
-    'area',
-    worksheet.areas.map((area) => area.id),
-  );
+  const id = createItemId('area');
   return {
     ...worksheet,
     areas: [
@@ -291,10 +280,7 @@ export function addCourse(
     })
     .map((areaId) => ({ areaId, credits: '' }));
 
-  const id = createEntryId(
-    'course',
-    worksheet.courses.map((course) => course.id),
-  );
+  const id = createItemId('course');
 
   return {
     ...worksheet,

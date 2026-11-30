@@ -122,3 +122,15 @@ export function clearPlan(): boolean {
     return false;
   }
 }
+
+export const applicationPlanDraft = {
+  key: STORAGE_KEY,
+  empty: (): PlannedProgramme[] => [],
+  read: () => {
+    const { programmes, failed, discarded } = readPlan();
+    return { value: programmes, failed, discarded };
+  },
+  write: writePlan,
+  clear: clearPlan,
+  valid: (programmes: PlannedProgramme[]) => isValidPlanState({ version: 1, programmes }),
+};

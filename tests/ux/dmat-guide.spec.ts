@@ -59,6 +59,7 @@ test('the practice call to action leads to practice and the contact form has no 
 
 test('the eligibility link takes you to the APS and dMAT requirements topic', async ({ page }) => {
   const need = page.getByRole('region', { name: 'Do I need it?' });
+  await expect(need).toContainText('both JEE Main and JEE Advanced');
   const link = need.getByRole('link', { name: 'Check the fields and exemptions' });
   await expect(link).toHaveAttribute('href', '/requirements#aps-dmat');
   await link.focus();

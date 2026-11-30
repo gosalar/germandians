@@ -1,8 +1,9 @@
 import { Badge, Button, TextInput } from '@mantine/core';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import ContentContainer from '@/components/ContentContainer';
+import DraftConflict from '@/components/DraftConflict';
 import HomeSectionLink from '@/components/HomeSectionLink';
 import PageHeader from '@/components/PageHeader';
 import SourceNote from '@/components/SourceNote';
@@ -18,19 +19,19 @@ import {
   SEMESTER_CONTRIBUTION_REFERENCE,
   TUITION_PUBLIC_PRIVATE_REFERENCE,
   TUITION_TUM_EXAMPLE,
+  budgetDraft,
   calculateBudget,
-  clearBudget,
-  createEmptyBudgetState,
   formatEur,
   formatInr,
-  readBudget,
-  writeBudget,
+  isBudgetEmpty,
   type BudgetState,
   type MonthlyFieldId,
   type OfficialFeeId,
   type OneOffFieldId,
 } from '@/utils/budget';
 import { DESTINATIONS, SECTIONS, destinationHref } from '@/utils/constants';
+import { createItemId } from '@/utils/createItemId';
+import { useSharedDraft } from '@/utils/useSharedDraft';
 
 import {
   BUDGET_COPY,
@@ -40,17 +41,7 @@ import {
 } from './data';
 import styles from './styles.module.scss';
 
-interface ReducerState {
-  ready: boolean;
-  budget: BudgetState;
-  storageFailed: boolean;
-  clearedAnnouncement: boolean;
-  clearFailed: boolean;
-}
-
 type Action =
-  | { type: 'load'; stored: BudgetState | null; failed: boolean }
-  | { type: 'storage-failed' }
   | { type: 'set-months'; value: string }
   | { type: 'set-exchange-rate'; value: string }
   | { type: 'set-monthly'; field: MonthlyFieldId; value: string }
@@ -59,167 +50,68 @@ type Action =
   | { type: 'update-custom'; id: string; key: 'label' | 'amount'; value: string }
   | { type: 'remove-custom'; id: string }
   | { type: 'toggle-official'; fee: OfficialFeeId }
-  | { type: 'set-extra-courses'; value: string }
-  | { type: 'clear'; failed: boolean };
+  | { type: 'set-extra-courses'; value: string };
 
-function createInitialReducerState(): ReducerState {
-  return {
-    ready: false,
-    budget: createEmptyBudgetState(),
-    storageFailed: false,
-    clearedAnnouncement: false,
-    clearFailed: false,
-  };
-}
-
-function reducer(state: ReducerState, action: Action): ReducerState {
+function updateBudget(budget: BudgetState, action: Action): BudgetState {
   switch (action.type) {
-    case 'load':
-      return {
-        ready: true,
-        budget: action.stored ?? state.budget,
-        storageFailed: state.storageFailed || action.failed,
-        clearedAnnouncement: false,
-        clearFailed: false,
-      };
-    case 'storage-failed':
-      return state.storageFailed ? state : { ...state, storageFailed: true };
     case 'set-months':
-      return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: { ...state.budget, months: action.value },
-      };
+      return { ...budget, months: action.value };
     case 'set-exchange-rate':
-      return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: { ...state.budget, exchangeRate: action.value },
-      };
+      return { ...budget, exchangeRate: action.value };
     case 'set-monthly':
-      return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: {
-          ...state.budget,
-          monthly: { ...state.budget.monthly, [action.field]: action.value },
-        },
-      };
+      return { ...budget, monthly: { ...budget.monthly, [action.field]: action.value } };
     case 'set-one-off':
-      return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: {
-          ...state.budget,
-          oneOff: { ...state.budget.oneOff, [action.field]: action.value },
-        },
-      };
+      return { ...budget, oneOff: { ...budget.oneOff, [action.field]: action.value } };
     case 'add-custom':
       return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: {
-          ...state.budget,
-          customOneOffs: [
-            ...state.budget.customOneOffs,
-            { id: action.id, label: '', amount: '' },
-          ],
-        },
+        ...budget,
+        customOneOffs: [...budget.customOneOffs, { id: action.id, label: '', amount: '' }],
       };
     case 'update-custom':
       return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: {
-          ...state.budget,
-          customOneOffs: state.budget.customOneOffs.map((item) =>
-            item.id === action.id ? { ...item, [action.key]: action.value } : item,
-          ),
-        },
+        ...budget,
+        customOneOffs: budget.customOneOffs.map((item) =>
+          item.id === action.id ? { ...item, [action.key]: action.value } : item,
+        ),
       };
     case 'remove-custom':
       return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: {
-          ...state.budget,
-          customOneOffs: state.budget.customOneOffs.filter((item) => item.id !== action.id),
-        },
+        ...budget,
+        customOneOffs: budget.customOneOffs.filter((item) => item.id !== action.id),
       };
     case 'toggle-official': {
-      const nextChecked = !state.budget.officialFees[action.fee];
+      const nextChecked = !budget.officialFees[action.fee];
       return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: {
-          ...state.budget,
-          officialFees: { ...state.budget.officialFees, [action.fee]: nextChecked },
-          extraUniAssistCourses:
-            action.fee === 'uniAssist' && !nextChecked ? '' : state.budget.extraUniAssistCourses,
-        },
+        ...budget,
+        officialFees: { ...budget.officialFees, [action.fee]: nextChecked },
+        extraUniAssistCourses:
+          action.fee === 'uniAssist' && !nextChecked ? '' : budget.extraUniAssistCourses,
       };
     }
     case 'set-extra-courses':
-      return {
-        ...state,
-        clearedAnnouncement: false,
-        budget: { ...state.budget, extraUniAssistCourses: action.value },
-      };
-    case 'clear':
-      return {
-        ...state,
-        storageFailed: state.storageFailed || action.failed,
-        clearFailed: action.failed,
-        clearedAnnouncement: true,
-        budget: createEmptyBudgetState(),
-      };
+      return { ...budget, extraUniAssistCourses: action.value };
   }
 }
 
 export default function Budget() {
   useSettleHashScroll();
-  const [state, dispatch] = useReducer(reducer, undefined, createInitialReducerState);
-  const loadedFromStorage = useRef<BudgetState | null>(null);
-  const nextCustomCounter = useRef(1);
-
-  useEffect(() => {
-    const result = readBudget();
-    loadedFromStorage.current = result.state;
-    if (result.state) {
-      nextCustomCounter.current = result.state.customOneOffs.length + 1;
-    }
-    dispatch({ type: 'load', stored: result.state, failed: result.failed });
-  }, []);
-
-  useEffect(() => {
-    if (!state.ready) return;
-    if (loadedFromStorage.current === state.budget) {
-      loadedFromStorage.current = null;
-      return;
-    }
-    loadedFromStorage.current = null;
-    if (!writeBudget(state.budget)) {
-      dispatch({ type: 'storage-failed' });
-    }
-  }, [state.ready, state.budget]);
-
-  const { budget } = state;
+  const { value: budget, change, clear, conflict, failed, useSaved, keepMine } = useSharedDraft(budgetDraft);
+  const [clearNotice, setClearNotice] = useState('');
+  const dispatch = (action: Action) => {
+    setClearNotice('');
+    change(updateBudget(budget, action));
+  };
   const calc = calculateBudget(budget);
 
   const customLimitReached = budget.customOneOffs.length >= MAX_CUSTOM_ITEMS;
 
   const handleAddCustom = () => {
     if (customLimitReached) return;
-    const existingIds = new Set(budget.customOneOffs.map((item) => item.id));
-    let counter = nextCustomCounter.current;
-    while (existingIds.has(`custom-${counter}`)) {
-      counter += 1;
-    }
-    nextCustomCounter.current = counter + 1;
-    dispatch({ type: 'add-custom', id: `custom-${counter}` });
+    dispatch({ type: 'add-custom', id: createItemId('custom') });
   };
 
-  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearBasis, setClearBasis] = useState<BudgetState | null>(null);
+  const confirmingClear = clearBasis !== null;
   const clearButtonRef = useRef<HTMLButtonElement>(null);
   const confirmYesRef = useRef<HTMLButtonElement>(null);
   const returnFocusToClear = useRef(false);
@@ -235,19 +127,23 @@ export default function Budget() {
   }, [confirmingClear]);
 
   const handleClear = () => {
-    setConfirmingClear(true);
+    setClearBasis(budget);
   };
 
   const handleCancelClear = () => {
     returnFocusToClear.current = true;
-    setConfirmingClear(false);
+    setClearBasis(null);
   };
 
-  const handleConfirmClear = () => {
-    const cleared = clearBudget();
-    dispatch({ type: 'clear', failed: !cleared });
-    returnFocusToClear.current = true;
-    setConfirmingClear(false);
+  const handleConfirmClear = async () => {
+    if (!clearBasis) return;
+    handleCancelClear();
+    const result = await clear(clearBasis);
+    setClearNotice({
+      saved: BUDGET_COPY.clearedStatus,
+      failed: BUDGET_COPY.clearFailedStatus,
+      conflict: '',
+    }[result]);
   };
 
   const handlePrint = () => {
@@ -340,15 +236,14 @@ export default function Budget() {
                   </div>
                 ) : null}
                 <p className={styles.storageNote}>{BUDGET_COPY.storageNotice}</p>
-                {state.storageFailed ? (
+                {conflict ? <DraftConflict onUseSaved={useSaved} onKeepMine={keepMine} /> : null}
+                {failed ? (
                   <p role="alert" className={styles.storageAlert}>
                     {BUDGET_COPY.storageBlocked}
                   </p>
                 ) : null}
                 <p role="status" aria-live="polite" className={styles.clearedStatus}>
-                  {state.clearedAnnouncement
-                    ? state.clearFailed ? BUDGET_COPY.clearFailedStatus : BUDGET_COPY.clearedStatus
-                    : ''}
+                  {clearNotice && isBudgetEmpty(budget) ? clearNotice : ''}
                 </p>
               </div>
 

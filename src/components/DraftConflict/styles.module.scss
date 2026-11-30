@@ -1,0 +1,25 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+.notice {
+  border-inline-start: 3px solid t.$orange-ink;
+  background: t.$cream;
+  padding: 12px;
+  color: t.$ink;
+  text-align: start;
+
+  p {
+    @include m.body-copy;
+    margin: 0 0 8px;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

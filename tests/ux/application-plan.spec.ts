@@ -7,6 +7,71 @@ import { UX_ENDPOINTS } from './endpoints.ts';
 
 const FIXED_NOW = new Date('2026-11-18T10:00:00Z');
 
+test('two tabs keep separate checklist entries and protect a programme changed during removal', async ({ page, context }) => {
+  await page.goto('/application-plan');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  await page.getByLabel('Programme name', { exact: true }).fill('Engineering');
+  await page.getByLabel('University', { exact: true }).fill('Example university');
+  await page.getByRole('button', { name: 'Add programme', exact: true }).click();
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Engineering');
+
+  const other = await context.newPage();
+  await other.goto('/application-plan');
+  const otherCard = other.getByTestId('programme-card').filter({ hasText: 'Engineering' });
+  await expect(otherCard).toContainText('Engineering');
+  const card = page.getByTestId('programme-card');
+  await addDate(card, '2027-03-14', 'Interview');
+  await otherCard.getByLabel('Document', { exact: true }).fill('Transcript');
+  await otherCard.getByRole('button', { name: 'Add document', exact: true }).click();
+  await expect(otherCard).toContainText('Interview');
+  await other.reload();
+  await expect(otherCard).toContainText('Interview');
+  await expect(otherCard).toContainText('Transcript');
+
+  await otherCard.getByRole('button', { name: 'Remove Engineering at Example university' }).click();
+  await addDate(card, '2027-04-02', 'Submission');
+  await other.getByLabel('Programme name', { exact: true }).fill('Economics');
+  await other.getByLabel('University', { exact: true }).fill('Example university');
+  await other.getByRole('button', { name: 'Add programme', exact: true }).click();
+  await expect(otherCard).toContainText('Submission');
+  await otherCard.getByRole('button', { name: 'Yes, remove' }).click();
+  await expect(other.getByRole('button', { name: 'Use saved version' })).toBeVisible();
+  await page.reload();
+  await expect(card.filter({ hasText: 'Engineering' })).toContainText('Submission');
+  await other.getByRole('button', { name: 'Use saved version' }).click();
+  await expect(otherCard).toContainText('Submission');
+});
+
+test('a programme editor keeps its opening values as the comparison for later changes', async ({ page, context }) => {
+  await page.goto('/application-plan');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  await page.getByLabel('Programme name', { exact: true }).fill('Physics');
+  await page.getByLabel('University', { exact: true }).fill('First university');
+  await page.getByRole('button', { name: 'Add programme', exact: true }).click();
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('Physics');
+  const other = await context.newPage();
+  await other.goto('/application-plan');
+  const card = page.getByTestId('programme-card');
+  const otherCard = other.getByTestId('programme-card');
+  await otherCard.getByRole('button', { name: /^Edit details/ }).click();
+  await otherCard.getByLabel('University', { exact: true }).fill('Local university');
+  await card.getByRole('button', { name: /^Edit details/ }).click();
+  await card.getByLabel('University', { exact: true }).fill('Saved university');
+  await card.getByRole('button', { name: 'Save changes' }).click();
+  // This independent write can bring the other tab's university into the underlying plan.
+  await addDate(otherCard, '2027-04-01', 'Interview');
+  await otherCard.getByRole('button', { name: 'Save changes' }).click();
+  await expect(other.getByRole('button', { name: 'Keep this tab’s changes' })).toBeVisible();
+  await expect(otherCard).toContainText('Local university');
+  await page.reload();
+  await expect(card).toContainText('Saved university');
+  await other.getByRole('button', { name: 'Keep this tab’s changes' }).click();
+  await expect(other.getByRole('button', { name: 'Use saved version' })).toHaveCount(0);
+  await other.reload();
+  await expect(otherCard).toContainText('Local university');
+  await expect(otherCard).toContainText('Interview');
+});
+
 function attachErrorCollector(page: Page) {
   const issues: string[] = [];
   page.on('pageerror', (error) => issues.push(`pageerror: ${error.message}`));
@@ -88,7 +153,7 @@ test('adds programmes with routes, validates URLs and dates, sorts by next upcom
   await page.getByLabel('Link to the programme’s own page (optional)', { exact: true }).fill('https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/');
   await page
     .getByRole('radio', {
-      name: 'A VPD (Vorprüfungsdokumentation, preliminary review documentation) from uni-assist, then the university',
+      name: 'Direct to the university with a separate VPD request to uni-assist',
       exact: true,
     })
     .check();
@@ -315,7 +380,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       .fill('https://www.tum.de/en/studies/degree-programs/detail/computational-mechanics-master-of-science-msc');
     await page
       .getByRole('radio', {
-        name: 'A VPD (Vorprüfungsdokumentation, preliminary review documentation) from uni-assist, then the university',
+        name: 'Direct to the university with a separate VPD request to uni-assist',
         exact: true,
       })
       .check();

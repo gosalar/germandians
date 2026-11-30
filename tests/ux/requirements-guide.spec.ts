@@ -66,12 +66,23 @@ test('the guide is in the page HTML without answers, and every topic shows an of
   // Consecutive parts resting on the same page show its source once, after the last of them.
   await expect(more.getByRole('link', { name: 'APS India: dMAT rules' })).toHaveCount(1);
   // The full dMAT rule that Home's FAQ used to carry now lives here.
-  for (const text of ['16 January 2027', '13 March 2027', '€150', 'officially confirmed exchange, double-degree or university partnership programmes']) {
+  for (const text of ['16 January 2027', '13 March 2027', '€150', 'officially confirmed exchange, double-degree or university partnership programmes', 'both JEE Main and JEE Advanced']) {
     await expect(more).toContainText(text);
   }
   for (const label of ['dMAT fields', 'Who is exempt', 'Earlier APS applications', 'dMAT and APS', 'Test dates', 'Test fee']) {
     await expect(more.getByRole('heading', { name: label, exact: true })).toHaveCount(1);
   }
+});
+
+test('the VPD route separates the university application from the final document deadline', async ({ page }) => {
+  await page.goto('/requirements');
+  const applying = page.locator('#applying');
+  await expect(applying.locator('[data-part="steps"]')).toContainText('when the final VPD is due');
+  const detail = applying.locator('details');
+  await detail.locator('summary').click();
+  await expect(detail).toContainText('signed confirmation form');
+  await expect(detail).toContainText('within TUM’s grace period');
+  await expect(detail.getByRole('link', { name: 'TUM: VPD application and deadlines' })).toHaveAttribute('href', 'https://www.tum.de/en/studies/application/application-info-portal/uni-assist');
 });
 
 test('the common questions are native disclosures that open one by one and link to their topics on this page', async ({ page }) => {

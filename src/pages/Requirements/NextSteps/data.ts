@@ -87,6 +87,19 @@ export const STEP_COPY: { readonly [Id in StepId]: StepWording } = {
     text: `${earlierApplications.transition} ${earlierApplications.newApplications} Confirm your date with APS.`,
     source: SOURCES.dmat,
   },
+  'dmat-passed-jee': {
+    lead: `You said you passed ${DMAT_RULE_VALUES.jeeExams}.`,
+    text: 'APS exempts applicants with both passes from dMAT. Follow the APS checklist for your documents.',
+    source: SOURCES.dmat,
+  },
+  'dmat-jee-unknown': {
+    text: `Check your results for ${DMAT_RULE_VALUES.jeeExams}. Ask APS India if you are unsure whether the exemption applies before you book dMAT.`,
+    source: SOURCES.dmat,
+  },
+  'dmat-exemption-unknown': {
+    text: 'Check the exemption you are unsure about on the APS India dMAT page. Ask APS India about your circumstances before booking the test.',
+    source: SOURCES.dmat,
+  },
   'dmat-confirmed-programme': {
     text: 'If you are taking part in an officially confirmed exchange, double-degree or university partnership programme, dMAT does not apply under the current rules. Confirm with APS that your programme counts.',
     source: SOURCES.dmat,
@@ -101,7 +114,7 @@ export const STEP_COPY: { readonly [Id in StepId]: StepWording } = {
     source: SOURCES.dmat,
   },
   'dmat-may-need': {
-    text: `If your degree is in one of the ${DMAT.fieldsName}, you may need dMAT. Check who is exempt and the rule for earlier APS applications, then register with g.a.s.t. for a test date.`,
+    text: `If your degree is in one of the ${DMAT.fieldsName}, you may need dMAT. Check the exemptions and the rule for earlier APS applications. Register with g.a.s.t. only if the test applies to you.`,
     source: SOURCES.dmat,
   },
   // Shown for "Not sure" and when the question is unanswered, so it names the question rather than an answer.

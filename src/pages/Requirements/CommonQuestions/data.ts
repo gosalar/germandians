@@ -1,7 +1,6 @@
-import { APS, DMAT, SOURCES, UNI_ASSIST, type OfficialSource } from '@/utils/applicationFacts';
+import { APS, DMAT, SOURCES, UNI_ASSIST, VPD, type OfficialSource } from '@/utils/applicationFacts';
 import type { RequirementTopicId } from '@/utils/requirements/topics';
 
-import { VPD_ABOUT } from '../Guide/topics/applying';
 import { DEGREE_RECOGNITION } from '../Guide/topics/degree';
 import { BACKLOGS } from '../Guide/topics/grades';
 
@@ -54,7 +53,7 @@ export const COMMON_QUESTIONS: readonly CommonQuestion[] = [
   {
     question: 'Can I apply while my language test result is pending?',
     answer:
-      'That depends on the programme. On its page, look for a separate deadline for test results and documents, and check whether anything can be sent after the application deadline. Example: TUM’s MSc Informatics page says missing application documents cannot be submitted after the official deadline.',
+      'That depends on the programme. Look for the deadline for language results on its admission page. For example, TUM’s MSc Informatics requires proof of English with the application.',
     topics: ['deadlines', 'language'],
     sources: [SOURCES.tumInformatics],
   },
@@ -93,9 +92,9 @@ export const COMMON_QUESTIONS: readonly CommonQuestion[] = [
   },
   {
     question: 'Do I apply through uni-assist or directly to the university?',
-    answer: `The university decides which route each programme and applicant group uses, so follow the route your programme’s page names. It may be the university’s own portal, uni-assist, or a VPD from uni-assist followed by your own application to the university. ${UNI_ASSIST.about} ${VPD_ABOUT}`,
+    answer: `Follow the route on your programme’s page. You may apply through uni-assist or directly to the university. Some universities also ask you to request a VPD from uni-assist. ${UNI_ASSIST.about} ${VPD.about} ${VPD.deadlines}`,
     topics: ['applying'],
-    sources: [SOURCES.uniAssistUniversities],
+    sources: [SOURCES.uniAssistUniversities, SOURCES.vpd, SOURCES.tumVpd],
   },
   {
     question: 'What if I missed a deadline, or I’m not sure of it?',

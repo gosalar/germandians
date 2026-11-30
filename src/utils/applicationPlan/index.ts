@@ -8,7 +8,7 @@ export {
 } from './ics.ts';
 export { nextUpcomingDate, sortDateEntries, sortProgrammesByUpcomingDate } from './sort.ts';
 export {
-  PLAN_INPUT_LENGTHS, STORAGE_KEY, clearPlan, isValidPlanState, readPlan, writePlan, type ReadPlanResult,
+  PLAN_INPUT_LENGTHS, STORAGE_KEY, applicationPlanDraft, clearPlan, isValidPlanState, readPlan, writePlan, type ReadPlanResult,
 } from './storage.ts';
 export {
   APPLICATION_ROUTES,

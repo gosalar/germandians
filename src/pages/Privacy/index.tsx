@@ -103,8 +103,7 @@ export default function Privacy() {
             <p className={styles.text}>
               Your budget planner entries stay in your browser on your device. This includes the number of months, your
               monthly and one-off cost figures, any official fees you select, and the exchange rate you enter, so you can
-              reload without losing your plan. The site never sends this data. Choosing “Clear my entries” removes the
-              saved figures immediately.
+              reload your saved plan. The site never sends this data. Use “Clear my entries” to remove your saved figures.
             </p>
             <p className={styles.text}>
               Your SOP planner notes stay in your browser on your device, so you can reload the page or print your
@@ -122,6 +121,10 @@ export default function Privacy() {
               The arrival checklist saves the steps you tick in this browser, so they are there when you return. The
               site never sends them anywhere or attaches them to an enquiry. Choosing “Clear my entries” on that page
               removes them, or you can clear this site’s data in your browser.
+            </p>
+            <p className={styles.text}>
+              If you edit the application plan, credit worksheet, budget or arrival checklist in two tabs, the tool
+              combines separate changes. If they conflict, choose which version to keep before you close the tab.
             </p>
             <p className={styles.text}>
               The German word decks save your selected deck and which cards you mark in this browser. The site never

@@ -1,26 +1,25 @@
 import { Button, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
-import { useEffect, useId, useReducer, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import ContentContainer from '@/components/ContentContainer';
+import DraftConflict from '@/components/DraftConflict';
 import PageHeader from '@/components/PageHeader';
 import SourceNote from '@/components/SourceNote';
 import { useSettleHashScroll } from '@/hooks/useSettleHashScroll';
 import {
   PLAN_INPUT_LENGTHS,
+  applicationPlanDraft,
   buildIcsCalendar,
   buildPlanCsv,
-  clearPlan,
   getProgrammeUrl,
   isValidIsoDate,
   isValidProgrammeUrl,
   nextUpcomingDate,
-  readPlan,
   sortDateEntries,
   sortProgrammesByUpcomingDate,
   todayIsoLocal,
-  writePlan,
   type ApplicationRoute,
   type DocumentStatus,
   type PlanDateEntry,
@@ -28,6 +27,9 @@ import {
   type PlannedProgramme,
 } from '@/utils/applicationPlan';
 import { SECTIONS } from '@/utils/constants';
+import { createItemId } from '@/utils/createItemId';
+import { mergeDraft } from '@/utils/mergeDraft';
+import { useSharedDraft } from '@/utils/useSharedDraft';
 
 import {
   APPLICATION_PLAN_COPY,
@@ -76,14 +78,6 @@ const DATE_VALIDATE = {
 const DOCUMENT_VALIDATE = {
   label: (value: string) => (value.trim() ? null : APPLICATION_PLAN_COPY.documents.itemError),
 };
-
-function createItemId(prefix: string): string {
-  const suffix =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  return `${prefix}-${suffix}`;
-}
 
 function focusFieldById(id: string): void {
   requestAnimationFrame(() => {
@@ -147,10 +141,13 @@ function RouteSelector({ namePrefix, value, onChange }: RouteSelectorProps) {
 
 interface ProgrammeCardProps {
   programme: PlannedProgramme;
+  programmes: PlannedProgramme[];
   order: number;
   referenceDate: string | null;
-  onUpdateDetails: (id: string, details: ProgrammeDraftValues) => void;
-  onRemoveProgramme: (id: string) => void;
+  removalBasis?: PlannedProgramme;
+  onToggleRemoval: (programme: PlannedProgramme, open: boolean) => void;
+  onUpdateDetails: (id: string, details: ProgrammeDraftValues, basis: PlannedProgramme[]) => void;
+  onRemoveProgramme: (basis: PlannedProgramme) => void;
   onAddDate: (programmeId: string, entry: PlanDateEntry) => void;
   onRemoveDate: (programmeId: string, dateId: string) => void;
   onAddDocument: (programmeId: string, item: PlanDocumentItem) => void;
@@ -160,8 +157,11 @@ interface ProgrammeCardProps {
 
 function ProgrammeCard({
   programme,
+  programmes,
   order,
   referenceDate,
+  removalBasis,
+  onToggleRemoval,
   onUpdateDetails,
   onRemoveProgramme,
   onAddDate,
@@ -171,13 +171,13 @@ function ProgrammeCard({
   onRemoveDocument,
 }: ProgrammeCardProps) {
   const baseId = useId();
-  const [editing, setEditing] = useState(false);
-  const [confirmingRemoveId, setConfirmingRemoveId] = useState<string | null>(null);
+  const [editBasis, setEditBasis] = useState<PlannedProgramme[] | null>(null);
+  const editing = editBasis !== null;
   const removeButtonRef = useRef<HTMLButtonElement>(null);
   const cancelRemoveRef = useRef<HTMLButtonElement>(null);
   const restoreRemoveFocus = useRef(false);
   const removeCommittedId = useRef<string | null>(null);
-  const confirmingRemove = confirmingRemoveId === programme.id;
+  const confirmingRemove = removalBasis !== undefined;
 
   // Focus moves to "Cancel" when the removal prompt opens so a second Enter cannot delete
   // accidentally, and returns to this card's Remove button when closed without removing.
@@ -231,7 +231,7 @@ function ProgrammeCard({
       route: programme.route,
     });
     editForm.clearErrors();
-    setEditing(true);
+    setEditBasis(programmes);
     focusFieldById(openEditNameId);
   };
 
@@ -248,25 +248,25 @@ function ProgrammeCard({
   const cancelRemoveButtonId = `${baseId}-remove-cancel`;
 
   const closeEditor = () => {
-    setEditing(false);
+    setEditBasis(null);
     focusFieldById(editButtonId);
   };
 
   const openRemoveConfirm = () => {
     removeCommittedId.current = null;
-    setConfirmingRemoveId(programme.id);
+    onToggleRemoval(programme, true);
   };
 
   const closeRemoveConfirm = () => {
     restoreRemoveFocus.current = true;
-    setConfirmingRemoveId(null);
+    onToggleRemoval(programme, false);
   };
 
   const confirmRemoveProgramme = () => {
-    if (removeCommittedId.current === programme.id) return;
+    if (!removalBasis || removeCommittedId.current === programme.id) return;
     removeCommittedId.current = programme.id;
     restoreRemoveFocus.current = false;
-    onRemoveProgramme(programme.id);
+    onRemoveProgramme(removalBasis);
   };
 
   return (
@@ -331,7 +331,7 @@ function ProgrammeCard({
                     university: values.university.trim(),
                     url: values.url.trim(),
                     route: values.route,
-                  });
+                  }, editBasis);
                   closeEditor();
                 },
                 (errors) => {
@@ -658,81 +658,16 @@ function ProgrammeCard({
   );
 }
 
-interface PlanViewState {
-  today: string | null;
-  programmes: PlannedProgramme[];
-  storageState: 'ok' | 'failed' | 'discarded';
-  statusMessage: string;
-}
-
-type PlanViewAction =
-  | {
-      type: 'load';
-      programmes: PlannedProgramme[];
-      storageState: 'ok' | 'failed' | 'discarded';
-    }
-  | {
-      type: 'commit';
-      programmes: PlannedProgramme[];
-      saved: boolean;
-      statusMessage?: string;
-    }
-  | {
-      type: 'clear';
-      cleared: boolean;
-      statusMessage: string;
-    }
-  | {
-      type: 'status';
-      statusMessage: string;
-    }
-  | { type: 'set-today'; today: string };
-
-const INITIAL_PLAN_VIEW_STATE: PlanViewState = {
-  today: null,
-  programmes: [],
-  storageState: 'ok',
-  statusMessage: '',
-};
-
-function planViewReducer(state: PlanViewState, action: PlanViewAction): PlanViewState {
-  switch (action.type) {
-    case 'load':
-      return {
-        ...state,
-        programmes: action.programmes,
-        storageState: action.storageState,
-      };
-    case 'commit':
-      return {
-        ...state,
-        programmes: action.programmes,
-        storageState: action.saved ? 'ok' : 'failed',
-        statusMessage: action.statusMessage ?? state.statusMessage,
-      };
-    case 'clear':
-      return {
-        ...state,
-        programmes: [],
-        storageState: action.cleared ? 'ok' : 'failed',
-        statusMessage: action.statusMessage,
-      };
-    case 'status':
-      return {
-        ...state,
-        statusMessage: action.statusMessage,
-      };
-    case 'set-today':
-      return state.today === action.today ? state : { ...state, today: action.today };
-  }
-}
-
 export default function ApplicationPlan() {
   useSettleHashScroll();
 
-  const [state, dispatch] = useReducer(planViewReducer, INITIAL_PLAN_VIEW_STATE);
-  const { today, programmes, storageState, statusMessage } = state;
-  const [confirmingClear, setConfirmingClear] = useState(false);
+  const { value: programmes, change, clear, failed, discarded, conflict, useSaved: acceptSaved, keepMine } =
+    useSharedDraft<PlannedProgramme[]>(applicationPlanDraft);
+  const [today, setToday] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [removalBases, setRemovalBases] = useState(new Map<string, PlannedProgramme>());
+  const [clearBasis, setClearBasis] = useState<PlannedProgramme[] | null>(null);
+  const confirmingClear = clearBasis !== null;
   const clearButtonRef = useRef<HTMLButtonElement>(null);
   const confirmClearRef = useRef<HTMLButtonElement>(null);
   const restoreClearFocus = useRef(false);
@@ -755,18 +690,11 @@ export default function ApplicationPlan() {
   });
 
   useEffect(() => {
-    const loaded = readPlan();
-    dispatch({
-      type: 'load',
-      programmes: loaded.programmes,
-      storageState: loaded.failed ? 'failed' : loaded.discarded ? 'discarded' : 'ok',
-    });
-
     let clockTimer: number | undefined;
     const updateToday = () => {
       window.clearTimeout(clockTimer);
       const now = new Date();
-      dispatch({ type: 'set-today', today: todayIsoLocal(now) });
+      setToday(todayIsoLocal(now));
       const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       clockTimer = window.setTimeout(updateToday, midnight.getTime() - now.getTime());
     };
@@ -778,9 +706,21 @@ export default function ApplicationPlan() {
     };
   }, []);
 
-  const commitProgrammes = (next: PlannedProgramme[], nextMessage?: string) => {
-    const saved = writePlan(next);
-    dispatch({ type: 'commit', programmes: next, saved, statusMessage: nextMessage });
+  const commitProgrammes = (next: PlannedProgramme[], nextMessage?: string, basis = programmes) => {
+    // An open confirmation follows intentional edits in this tab. An edit
+    // adopted from another tab still needs a separate decision before deletion.
+    if (removalBases.size) {
+      const updated = new Map(removalBases);
+      for (const [id, opening] of removalBases) {
+        const before = basis.find((item) => item.id === id);
+        const after = next.find((item) => item.id === id);
+        if (!after) updated.delete(id);
+        else if (before && before !== after) updated.set(id, mergeDraft(before, after, opening).value);
+      }
+      setRemovalBases(updated);
+    }
+    void change(next, basis);
+    setStatusMessage(nextMessage ?? '');
   };
 
   const sortedProgrammes = sortProgrammesByUpcomingDate(programmes, today);
@@ -801,18 +741,26 @@ export default function ApplicationPlan() {
     focusFieldById('plan-programme-name');
   };
 
-  const handleUpdateDetails = (id: string, details: ProgrammeDraftValues) => {
-    const next = programmes.map((programme) =>
+  const handleUpdateDetails = (id: string, details: ProgrammeDraftValues, basis: PlannedProgramme[]) => {
+    const next = basis.map((programme) =>
       programme.id === id ? { ...programme, ...details } : programme,
     );
-    commitProgrammes(next, APPLICATION_PLAN_COPY.statusMessages.programmeUpdated(details.name));
+    commitProgrammes(next, APPLICATION_PLAN_COPY.statusMessages.programmeUpdated(details.name), basis);
   };
 
-  const handleRemoveProgramme = (id: string) => {
-    const removed = programmes.find((programme) => programme.id === id);
+  const handleToggleRemoval = (programme: PlannedProgramme, open: boolean) => {
+    const updated = new Map(removalBases);
+    if (open) updated.set(programme.id, programme);
+    else updated.delete(programme.id);
+    setRemovalBases(updated);
+  };
+
+  const handleRemoveProgramme = (opening: PlannedProgramme) => {
+    const basis = programmes.map((programme) => programme.id === opening.id ? opening : programme);
     commitProgrammes(
-      programmes.filter((programme) => programme.id !== id),
-      removed ? APPLICATION_PLAN_COPY.statusMessages.programmeRemoved(removed.name) : undefined,
+      basis.filter((programme) => programme.id !== opening.id),
+      APPLICATION_PLAN_COPY.statusMessages.programmeRemoved(opening.name),
+      basis,
     );
     focusFieldById('plan-programme-name');
   };
@@ -863,25 +811,27 @@ export default function ApplicationPlan() {
 
   const closeClearConfirm = () => {
     restoreClearFocus.current = true;
-    setConfirmingClear(false);
+    setClearBasis(null);
   };
 
-  const handleClearEntries = () => {
+  const handleClearEntries = async () => {
+    if (!clearBasis) return;
     closeClearConfirm();
+    setRemovalBases(new Map());
+    const result = await clear(clearBasis);
+    if (result === 'conflict') {
+      setStatusMessage('');
+      return;
+    }
     addForm.reset();
-    const cleared = clearPlan();
-    dispatch({
-      type: 'clear',
-      cleared,
-      statusMessage: cleared
-        ? APPLICATION_PLAN_COPY.statusMessages.cleared
-        : APPLICATION_PLAN_COPY.statusMessages.clearFailed,
-    });
+    setStatusMessage(result === 'saved'
+      ? APPLICATION_PLAN_COPY.statusMessages.cleared
+      : APPLICATION_PLAN_COPY.statusMessages.clearFailed);
   };
 
   const handleDownloadIcs = () => {
     if (totalDates === 0) {
-      dispatch({ type: 'status', statusMessage: APPLICATION_PLAN_COPY.statusMessages.icsNoDates });
+      setStatusMessage(APPLICATION_PLAN_COPY.statusMessages.icsNoDates);
       return;
     }
     const calendar = buildIcsCalendar(sortedProgrammes, {
@@ -894,12 +844,12 @@ export default function ApplicationPlan() {
       calendar,
       'text/calendar;charset=utf-8',
     );
-    dispatch({ type: 'status', statusMessage: APPLICATION_PLAN_COPY.statusMessages.icsDownloaded });
+    setStatusMessage(APPLICATION_PLAN_COPY.statusMessages.icsDownloaded);
   };
 
   const handleDownloadCsv = () => {
     if (sortedProgrammes.length === 0) {
-      dispatch({ type: 'status', statusMessage: APPLICATION_PLAN_COPY.statusMessages.csvNoProgrammes });
+      setStatusMessage(APPLICATION_PLAN_COPY.statusMessages.csvNoProgrammes);
       return;
     }
     const csv = buildPlanCsv(sortedProgrammes, {
@@ -910,7 +860,7 @@ export default function ApplicationPlan() {
     });
     // The byte order mark makes Excel read umlauts and the euro sign as UTF-8.
     downloadBrowserFile(APPLICATION_PLAN_COPY.toolbar.csvFilename, `\uFEFF${csv}`, 'text/csv;charset=utf-8');
-    dispatch({ type: 'status', statusMessage: APPLICATION_PLAN_COPY.statusMessages.csvDownloaded });
+    setStatusMessage(APPLICATION_PLAN_COPY.statusMessages.csvDownloaded);
   };
 
   const handlePrint = () => {
@@ -964,12 +914,12 @@ export default function ApplicationPlan() {
             <div className={styles.toolbarTop}>
               <div className={styles.storageNotes}>
                 <p className={styles.storageNote}>{APPLICATION_PLAN_COPY.toolbar.storageNote}</p>
-                {storageState === 'failed' ? (
+                {failed ? (
                   <p role="alert" className={styles.storageWarning}>
                     {APPLICATION_PLAN_COPY.toolbar.storageFailedNote}
                   </p>
                 ) : null}
-                {storageState === 'discarded' ? (
+                {discarded && !failed ? (
                   <p role="status" className={styles.storageNote}>
                     {APPLICATION_PLAN_COPY.toolbar.storageDiscardedNote}
                   </p>
@@ -1017,7 +967,7 @@ export default function ApplicationPlan() {
                     type="button"
                     variant="ring"
                     size="md"
-                    onClick={() => setConfirmingClear(true)}
+                    onClick={() => setClearBasis(programmes)}
                   >
                     {APPLICATION_PLAN_COPY.toolbar.clearEntries}
                   </Button>
@@ -1026,8 +976,17 @@ export default function ApplicationPlan() {
             </div>
 
             <p role="status" aria-live="polite" className={styles.liveStatus}>
-              {statusMessage}
+              {conflict ? '' : statusMessage}
             </p>
+            {conflict && (
+              <DraftConflict
+                onUseSaved={() => {
+                  setStatusMessage('');
+                  acceptSaved();
+                }}
+                onKeepMine={keepMine}
+              />
+            )}
           </div>
 
           <div className={styles.workbench}>
@@ -1102,8 +1061,11 @@ export default function ApplicationPlan() {
                     <ProgrammeCard
                       key={programme.id}
                       programme={programme}
+                      programmes={programmes}
                       order={index + 1}
                       referenceDate={today}
+                      removalBasis={removalBases.get(programme.id)}
+                      onToggleRemoval={handleToggleRemoval}
                       onUpdateDetails={handleUpdateDetails}
                       onRemoveProgramme={handleRemoveProgramme}
                       onAddDate={handleAddDate}

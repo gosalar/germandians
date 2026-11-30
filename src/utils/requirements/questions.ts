@@ -87,9 +87,8 @@ const FOLLOW_UP_OPTIONS = [
 ] as const;
 
 /**
- * Follow-ups show under the question named by `after` (in this order when two share one), and only
- * when `visibleFollowUps` in `logic.ts` says so. An answer to a hidden follow-up is kept in the visit
- * state but ignored everywhere, so it cannot influence a result.
+ * Follow-ups show under the question named by `after`, in this order, when `visibleFollowUps`
+ * in `logic.ts` includes them. Hiding a follow-up clears its answer.
  */
 export const REQUIREMENT_FOLLOW_UPS = [
   {
@@ -110,6 +109,17 @@ export const REQUIREMENT_FOLLOW_UPS = [
     text: 'Are you taking part in an officially confirmed exchange, double-degree or university partnership programme?',
     summary: 'Taking part in an officially confirmed exchange, double-degree or university partnership programme',
     options: FOLLOW_UP_OPTIONS,
+  },
+  {
+    id: 'jee',
+    after: 'field',
+    text: `Have you passed ${DMAT_RULE_VALUES.jeeExams}?`,
+    summary: `Passed ${DMAT_RULE_VALUES.jeeExams}`,
+    options: [
+      { value: 'yes', label: 'Yes, both' },
+      { value: 'no', label: 'No, one or neither' },
+      { value: NOT_SURE, label: 'Not sure' },
+    ],
   },
   {
     /** Follow-up B. */

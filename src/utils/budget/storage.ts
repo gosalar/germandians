@@ -5,6 +5,7 @@ import {
   MONTHLY_FIELD_IDS,
   OFFICIAL_FEE_IDS,
   ONE_OFF_FIELD_IDS,
+  createEmptyBudgetState,
   isBudgetEmpty,
   type BudgetState,
   type CustomOneOffItem,
@@ -132,11 +133,13 @@ export function writeBudget(state: BudgetState): boolean {
   }
 }
 
-export function clearBudget(): boolean {
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const budgetDraft = {
+  key: STORAGE_KEY,
+  empty: createEmptyBudgetState,
+  read() {
+    const { state, failed } = readBudget();
+    return { value: state ?? createEmptyBudgetState(), failed };
+  },
+  write: writeBudget,
+  valid: validBudgetState,
+};

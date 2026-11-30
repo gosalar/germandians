@@ -221,6 +221,53 @@ test('discards invalid or corrupted localStorage entries on load without errors'
   expect(issues).toEqual([]);
 });
 
+test('keeps independently ticked arrival steps from two tabs after reload', async ({ page, context }) => {
+  const other = await context.newPage();
+  await other.addInitScript(() => {
+    window.addEventListener('storage', (event) => event.stopImmediatePropagation(), true);
+  });
+  await Promise.all([page.goto('/arrival'), other.goto('/arrival')]);
+  await Promise.all([ready(page), ready(other)]);
+
+  const moving = { name: 'Mark as done: Moving in and landlord confirmation' };
+  const city = { name: 'Mark as done: City registration' };
+  await page.getByRole('checkbox', city).check();
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('city-registration');
+  await other.getByRole('checkbox', moving).check();
+  await expect.poll(() => other.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('moving-in');
+
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole('checkbox', moving)).toBeChecked();
+  await expect(page.getByRole('checkbox', city)).toBeChecked();
+
+  // Saved ticks use checklist order even though these edits arrived in reverse order.
+  await other.getByRole('button', { name: 'Clear my entries' }).click();
+  await other.getByRole('button', { name: 'Yes, clear' }).click();
+  await expect(other.getByRole('status')).toContainText('All checklist entries cleared.');
+});
+
+test('protects a step ticked in another tab after a clear confirmation opens', async ({ page, context }) => {
+  await page.goto('/arrival');
+  await ready(page);
+  await page.getByRole('checkbox', { name: 'Mark as done: Moving in and landlord confirmation' }).check();
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('moving-in');
+  const other = await context.newPage();
+  await other.goto('/arrival');
+  await ready(other);
+
+  await page.getByRole('button', { name: 'Clear my entries' }).click();
+  const city = { name: 'Mark as done: City registration' };
+  await other.getByRole('checkbox', city).check();
+  await expect.poll(() => other.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toContain('city-registration');
+  await page.getByRole('button', { name: 'Yes, clear' }).click();
+  await page.getByRole('button', { name: 'Use saved version' }).click();
+  await expect(page.getByRole('checkbox', city)).toBeChecked();
+  await other.reload();
+  await ready(other);
+  await expect(other.getByRole('checkbox', city)).toBeChecked();
+});
+
 test('handles blocked localStorage gracefully without throwing and keeps on-screen ticking working', async ({
   browser,
 }) => {

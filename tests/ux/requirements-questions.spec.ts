@@ -13,6 +13,7 @@ const QUESTION = {
   shortlist: /Do you have a shortlist of programmes\?/,
   semesters: /Have you completed fewer than \d+ semesters\?/,
   confirmedProgramme: /Are you taking part in an officially confirmed exchange, double-degree or university partnership programme\?/,
+  jee: /Have you passed both JEE Main and JEE Advanced\?/,
   apsDate: /register with APS, or send complete documents, before/,
 } as const;
 
@@ -84,9 +85,32 @@ test('each dMAT outcome row gives its label and wording, and "Not sure" on a fol
   await page.reload();
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
   await answer(page, [['field', 'One of the dMAT fields'], ['aps', 'Applied, waiting'], ['apsDate', 'Not sure']]);
-  await expect(labelOf(step(page, 'you may need dMAT'))).toHaveText('Do next');
+  await expect(labelOf(step(page, 'Check the exemption you are unsure about'))).toHaveText('Find out');
   await expect(slip(page)).not.toContainText('Does not apply');
   await expect(slip(page)).not.toContainText('that APS procedure does not need dMAT');
+});
+
+test('only passing both JEE exams qualifies for the dMAT exemption, and a hidden JEE answer clears', async ({ page }) => {
+  const summary = page.getByTestId('form-snapshot');
+  await answer(page, [['field', 'One of the dMAT fields']]);
+  await expect(questions(page).getByRole('group', { name: QUESTION.jee })).toBeVisible();
+  await expect(summary).not.toContainText('JEE');
+  await answer(page, [['jee', 'No, one or neither']]);
+  await expect(labelOf(step(page, 'you may need dMAT'))).toHaveText('Do next');
+  await answer(page, [['jee', 'Not sure']]);
+  await expect(labelOf(step(page, 'Check your results for both JEE Main and JEE Advanced'))).toHaveText('Find out');
+  await expect(summary).toContainText('Passed both JEE Main and JEE Advanced: Not sure');
+  await answer(page, [['jee', 'Yes, both']]);
+  await expect(labelOf(step(page, 'You said you passed both JEE Main and JEE Advanced'))).toHaveText('Does not apply');
+  await expect(slip(page)).not.toContainText('register with g.a.s.t.');
+  await expect(summary).toContainText('Passed both JEE Main and JEE Advanced: Yes, both');
+  await answer(page, [['aps', 'Certificate received']]);
+  await expect(questions(page).getByRole('group', { name: QUESTION.jee })).toHaveCount(0);
+  await expect(summary).not.toContainText('JEE');
+  await answer(page, [['aps', 'Not started']]);
+  await expect(option(page, 'jee', 'Yes, both')).toHaveAttribute('aria-pressed', 'false');
+  await answer(page, [['field', 'Something else']]);
+  await expect(questions(page).getByRole('group', { name: QUESTION.jee })).toHaveCount(0);
 });
 
 test('answers drive the steps and stamps, and clearing an answer removes both', async ({ page }) => {
@@ -179,10 +203,10 @@ test('the answers summary is offered with the form and sent only when ticked', a
     await page.locator('#f-wa').fill('+91 9876543210');
     await page.locator('#f-consent').check();
   };
-  const lines = ['Degree length: 3-year', 'APS: Applied, waiting'];
+  const lines = ['Degree length: 3-year', 'Degree field: One of the dMAT fields', 'Passed both JEE Main and JEE Advanced: Yes, both', 'APS: Applied, waiting'];
 
   await expect(summary).toHaveCount(0);
-  await answer(page, [['length', '3-year'], ['aps', 'Applied, waiting']]);
+  await answer(page, [['length', '3-year'], ['field', 'One of the dMAT fields'], ['jee', 'Yes, both'], ['aps', 'Applied, waiting']]);
   await expect(summary).toContainText('From your answers');
   await expect(summary).not.toContainText(/grade check/i);
   await expect(summary.getByRole('listitem')).toHaveText(lines);
@@ -275,6 +299,8 @@ test('the phone flow works by keyboard and nothing covers the focused control', 
   await option(page, 'semesters', 'No').press('Enter');
   await expect(stepper).toContainText('Question 3 of 6');
   await option(page, 'confirmedProgramme', 'No').press('Enter');
+  await expect(stepper).toContainText('Question 3 of 6');
+  await option(page, 'jee', 'No, one or neither').press('Enter');
   await expect(stepper).toContainText('Question 4 of 6');
   await expect(group('language')).toBeFocused();
 

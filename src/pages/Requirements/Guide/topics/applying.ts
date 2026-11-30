@@ -1,11 +1,8 @@
-import { SOURCES, UNI_ASSIST } from '@/utils/applicationFacts';
+import { SOURCES, UNI_ASSIST, VPD } from '@/utils/applicationFacts';
 import { ROUTES } from '@/utils/constants';
 import { REQUIREMENT_TOPIC_TITLES } from '@/utils/requirements/topics';
 
 import type { StandardTopic } from '../types';
-
-/** The VPD in one plain sentence, from "The VPD route" below. The common questions read it too. */
-export const VPD_ABOUT = 'A VPD is a certificate from uni-assist that says how it evaluates your documents and rates your grade on the German scale.';
 
 export const applying = {
   kind: 'standard',
@@ -13,13 +10,12 @@ export const applying = {
   title: REQUIREMENT_TOPIC_TITLES.applying,
   german: { word: 'Bewerbung', meaning: 'application' },
   // uni-assist and the VPD are explained where they first appear; "More detail" says more about each.
-  summary: `You apply straight to the university, through uni-assist, or with a VPD from uni-assist followed by your own university application. ${UNI_ASSIST.about} ${VPD_ABOUT} Each programme says which route it uses.`,
+  summary: `Each programme says whether to apply directly to the university or through uni-assist. Some universities ask you to apply to them and also request a VPD from uni-assist. ${UNI_ASSIST.about} ${VPD.about}`,
   need: 'Everyone applying for a master’s place. The university decides which route each programme and applicant group uses, so follow the route your programme names.',
   steps: [
     'Open each programme’s admission or application page and find how it asks you to apply.',
-    'Note whether it uses its own online portal, uni-assist, or a VPD before its own application.',
     'Look your university up in uni-assist’s list of universities, then confirm the route on the university’s own website.',
-    'If the programme needs a VPD, request it in My assist, uni-assist’s online account, then apply to the university with it before the university’s deadline.',
+    `If the programme needs a VPD, request it in My assist and apply separately to the university. ${VPD.deadlines}`,
     'Check whether the programme asks for a test such as the GRE or GMAT, or holds an admission test or interview.',
   ],
   sources: [
@@ -27,6 +23,7 @@ export const applying = {
     UNI_ASSIST.source,
     SOURCES.uniAssistUniversities,
     SOURCES.vpd,
+    SOURCES.tumVpd,
     SOURCES.tumAdmissionProcedures,
   ],
   detail: [
@@ -47,8 +44,13 @@ export const applying = {
     },
     {
       heading: 'The VPD route',
-      body: 'A VPD (Vorprüfungsdokumentation, preliminary review documentation) is a certificate from uni-assist stating which certificates you submitted, how uni-assist evaluates them and how it rates your grade in the German grading system. Requesting it is not an application to the university. Once you have it, you apply directly to the university and upload the VPD with your other application documents before the university’s deadline. A VPD is valid for one year from its date of issue.',
+      body: 'Use My assist, the uni-assist portal, to request a VPD for your chosen university. Submit your programme application in the university’s own portal. uni-assist advises sending the VPD with your application. If it is still pending, check whether the university accepts a temporary document and when you must replace it.',
       source: SOURCES.vpd,
+    },
+    {
+      heading: 'Example: applying to TUM while a VPD is pending',
+      body: VPD.tumExample,
+      source: SOURCES.tumVpd,
     },
     {
       heading: 'Example: one programme’s route and tests',

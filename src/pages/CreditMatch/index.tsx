@@ -1,24 +1,21 @@
 import { Badge, Button, Checkbox, TextInput } from '@mantine/core';
-import { type FormEvent, useEffect, useId, useReducer, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import ContentContainer from '@/components/ContentContainer';
+import DraftConflict from '@/components/DraftConflict';
 import PageHeader from '@/components/PageHeader';
 import SourceNote from '@/components/SourceNote';
 import { useSettleHashScroll } from '@/hooks/useSettleHashScroll';
 import { SECTIONS } from '@/utils/constants';
 import {
   CREDIT_INPUT_LENGTHS,
-  EMPTY_WORKSHEET,
   addCourse,
   addSubjectArea,
   buildCreditMatchCsv,
-  clearWorksheet,
   creditMatchCsvFilename,
   formatCredits,
-  isWorksheetEmpty,
   parseCreditNumber,
-  readWorksheet,
   removeCourse,
   removeSubjectArea,
   safeExternalUrl,
@@ -28,57 +25,14 @@ import {
   toggleCourseArea,
   updateCourseField,
   updateSubjectArea,
-  writeWorksheet,
+  worksheetDraft,
   type CreditMatchWorksheet,
   type ProgrammeContext,
 } from '@/utils/creditMatch';
+import { useSharedDraft } from '@/utils/useSharedDraft';
 
 import { CREDIT_MATCH_COPY, CREDIT_MATCH_CSV_COPY } from './data';
 import styles from './styles.module.scss';
-
-interface WorksheetState {
-  needsSave: boolean;
-  worksheet: CreditMatchWorksheet;
-  storageFailed: boolean;
-}
-
-type WorksheetAction =
-  | { type: 'load'; stored: CreditMatchWorksheet | null; failed: boolean }
-  | { type: 'change'; apply: (current: CreditMatchWorksheet) => CreditMatchWorksheet }
-  | { type: 'clear'; failed: boolean }
-  | { type: 'saved'; failed: boolean };
-
-const initialState: WorksheetState = {
-  needsSave: false,
-  worksheet: EMPTY_WORKSHEET,
-  storageFailed: false,
-};
-
-function worksheetReducer(state: WorksheetState, action: WorksheetAction): WorksheetState {
-  switch (action.type) {
-    case 'load':
-      return {
-        needsSave: false,
-        worksheet: action.stored ?? EMPTY_WORKSHEET,
-        storageFailed: action.failed,
-      };
-    case 'change':
-      return {
-        ...state,
-        worksheet: action.apply(state.worksheet),
-        needsSave: true,
-      };
-    case 'clear':
-      return {
-        ...state,
-        worksheet: EMPTY_WORKSHEET,
-        needsSave: false,
-        storageFailed: action.failed,
-      };
-    case 'saved':
-      return { ...state, needsSave: false, storageFailed: action.failed };
-  }
-}
 
 function ModuleReferenceDisplay({ raw }: { raw: string }) {
   const trimmed = raw.trim();
@@ -110,7 +64,8 @@ function focusField(id: string) {
 export default function CreditMatch() {
   useSettleHashScroll();
 
-  const [state, dispatch] = useReducer(worksheetReducer, initialState);
+  const { value: worksheet, change, clear, failed: storageFailed, conflict, useSaved, keepMine } =
+    useSharedDraft(worksheetDraft);
 
   // Draft fields for adding a new subject area
   const [draftAreaName, setDraftAreaName] = useState('');
@@ -126,7 +81,8 @@ export default function CreditMatch() {
 
   const [announcement, setAnnouncement] = useState('');
 
-  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearBasis, setClearBasis] = useState<CreditMatchWorksheet | null>(null);
+  const confirmingClear = clearBasis !== null;
   const clearButtonRef = useRef<HTMLButtonElement>(null);
   const confirmClearRef = useRef<HTMLButtonElement>(null);
   const restoreClearFocus = useRef(false);
@@ -142,18 +98,6 @@ export default function CreditMatch() {
     }
   }, [confirmingClear]);
 
-  useEffect(() => {
-    const result = readWorksheet();
-    dispatch({ type: 'load', stored: result.worksheet, failed: result.failed });
-  }, []);
-
-  useEffect(() => {
-    if (!state.needsSave) return;
-    const ok = isWorksheetEmpty(state.worksheet) ? clearWorksheet() : writeWorksheet(state.worksheet);
-    dispatch({ type: 'saved', failed: !ok });
-  }, [state.needsSave, state.worksheet]);
-
-  const { worksheet, storageFailed } = state;
   const summary = summariseWorksheet(worksheet);
 
   const parsedDraftAreaCredits = parseCreditNumber(draftAreaCredits);
@@ -176,7 +120,7 @@ export default function CreditMatch() {
 
   const applyChange = (apply: (current: CreditMatchWorksheet) => CreditMatchWorksheet) => {
     setAnnouncement('');
-    dispatch({ type: 'change', apply });
+    void change(apply(worksheet));
   };
 
   const handleContextChange = (field: keyof ProgrammeContext, value: string) => {
@@ -242,12 +186,17 @@ export default function CreditMatch() {
 
   const closeClearConfirm = () => {
     restoreClearFocus.current = true;
-    setConfirmingClear(false);
+    setClearBasis(null);
   };
 
-  const handleClearEntries = () => {
+  const handleClearEntries = async () => {
+    if (!clearBasis) return;
     closeClearConfirm();
-    const ok = clearWorksheet();
+    const result = await clear(clearBasis);
+    if (result === 'conflict') {
+      setAnnouncement('');
+      return;
+    }
     setDraftAreaName('');
     setDraftAreaCredits('');
     setAreaSubmitted(false);
@@ -256,9 +205,8 @@ export default function CreditMatch() {
     setDraftModuleRef('');
     setDraftCourseAreas([]);
     setCourseSubmitted(false);
-    dispatch({ type: 'clear', failed: !ok });
     setAnnouncement(
-      ok ? CREDIT_MATCH_COPY.toolbar.clearedAnnouncement : CREDIT_MATCH_COPY.toolbar.clearFailedAnnouncement,
+      result === 'saved' ? CREDIT_MATCH_COPY.toolbar.clearedAnnouncement : CREDIT_MATCH_COPY.toolbar.clearFailedAnnouncement,
     );
   };
 
@@ -360,7 +308,7 @@ export default function CreditMatch() {
                     type="button"
                     variant="ring"
                     size="md"
-                    onClick={() => setConfirmingClear(true)}
+                    onClick={() => setClearBasis(worksheet)}
                   >
                     {CREDIT_MATCH_COPY.toolbar.clearEntries}
                   </Button>
@@ -379,6 +327,7 @@ export default function CreditMatch() {
                 {CREDIT_MATCH_COPY.toolbar.storageUnavailable}
               </p>
             ) : null}
+            {conflict && <DraftConflict onUseSaved={useSaved} onKeepMine={keepMine} />}
 
             {/* How mapped credits are summed */}
             <details className={`${styles.rulesCard} ${styles.noPrint}`}>

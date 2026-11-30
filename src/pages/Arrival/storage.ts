@@ -83,11 +83,13 @@ export function writeArrivalProgress(ticked: readonly ArrivalItemId[]): boolean 
   }
 }
 
-export function clearArrivalProgress(): boolean {
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const arrivalDraft = {
+  key: STORAGE_KEY,
+  empty: (): ArrivalItemId[] => [],
+  read() {
+    const { ticked, failed } = readArrivalProgress();
+    return { value: ticked, failed };
+  },
+  write: writeArrivalProgress,
+  normalise: orderTickedItems,
+};

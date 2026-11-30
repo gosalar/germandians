@@ -4,7 +4,7 @@
     "dmat": {
       "url": "https://aps-india.de/dmat/",
       "status": 200,
-      "sha256": "f8fdb9b528549f0323ab8e608771171c9b8e6c050ee960d0551a77c61662aeee"
+      "sha256": "b7ccb5b2b2968122872dc5c41ff0b4c57730e03f18dc712984c0a6ec88728a2a"
     },
     "test": {
       "url": "https://www.d-mat.de/en/dmat-in-india/",
@@ -45,6 +45,11 @@
       "url": "https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/",
       "status": 200,
       "sha256": "424667059a4b4ca3aedbf9ffbf21d92c885932408dd0b4bb7d7c43880a8c51f6"
+    },
+    "tumVpd": {
+      "url": "https://www.tum.de/en/studies/application/application-info-portal/uni-assist",
+      "status": 200,
+      "sha256": "b7a4c5f8ecab927336dbb7eb02c5382a88f1ff7f2dfdbaec6fc26f4e405a0558"
     },
     "applications": {
       "url": "https://www.uni-assist.de/en/how-to-apply/apply-online/pay-submit/",

@@ -11,7 +11,7 @@ export interface OfficialSource {
 const reviewed = '12 November 2026';
 
 export const SOURCES = {
-  dmat: { label: 'APS India: dMAT rules', url: 'https://aps-india.de/dmat/', reviewed: '18 November 2026' },
+  dmat: { label: 'APS India: dMAT rules', url: 'https://aps-india.de/dmat/', reviewed: '29 November 2026' },
   test: { label: 'g.a.s.t.: dMAT schedule', url: 'https://www.d-mat.de/en/dmat-in-india/', reviewed: '21 November 2026' },
   // Read for the dMAT guide and the practice page; each keeps the date it was read.
   dmatFaq: { label: 'g.a.s.t.: dMAT questions and answers for graduates in India', url: 'https://www.d-mat.de/en/faq-graduate-students-india/', reviewed: '17 November 2026' },
@@ -24,7 +24,12 @@ export const SOURCES = {
   aps: { label: 'APS India: checklists and graduate leaflet', url: 'https://aps-india.de/checklists/', reviewed: '18 November 2026' },
   // The checklists page and the APS FAQs both point applicants who are unsure which APS procedure applies to this quiz.
   apsQuiz: { label: 'APS India: requirements quiz', url: 'https://aps-india.de/new-quiz/', reviewed: '16 November 2026' },
-  vpd: { label: 'uni-assist: VPD', url: 'https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/', reviewed: '18 November 2026' },
+  vpd: { label: 'uni-assist: VPD', url: 'https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/', reviewed: '29 November 2026' },
+  tumVpd: {
+    label: 'TUM: VPD application and deadlines',
+    url: 'https://www.tum.de/en/studies/application/application-info-portal/uni-assist',
+    reviewed: '29 November 2026',
+  },
   applications: { label: 'uni-assist: handling fees', url: 'https://www.uni-assist.de/en/how-to-apply/apply-online/pay-submit/', reviewed: '18 November 2026' },
   visa: { label: 'German Missions: visa FAQs', url: 'https://india.diplo.de/in-en/service/2546328-2546328', reviewed: '18 November 2026' },
   visaFee: { label: 'German Missions: national visa', url: 'https://india.diplo.de/in-en/service/2755482-2755482', reviewed: '18 November 2026' },
@@ -66,7 +71,7 @@ export const SOURCES = {
   tumInformatics: {
     label: 'TUM: Informatics master’s (example)',
     url: 'https://www.cit.tum.de/en/cit/studies/degree-programs/master-informatics/',
-    reviewed: '14 November 2026',
+    reviewed: '29 November 2026',
   },
   apsFaqs: { label: 'APS India: FAQs', url: 'https://aps-india.de/faqs/', reviewed: '18 November 2026' },
   visaChecklist: {
@@ -228,6 +233,12 @@ export const UNI_ASSIST = {
   source: SOURCES.uniAssist,
 } as const;
 
+export const VPD = {
+  about: 'A VPD (Vorprüfungsdokumentation, preliminary review documentation) tells the university how uni-assist assessed your qualifications and converted your grade.',
+  deadlines: 'Check when to request the VPD, when to apply to the university and when the final VPD is due.',
+  tumExample: 'For a master’s at the Technical University of Munich (TUM), make sure uni-assist receives your VPD request, required documents and payment by the programme’s application deadline. Apply in TUMonline by that deadline too. If your VPD is pending, upload your signed confirmation form from TUM with all other required documents. Replace the form with the final VPD within TUM’s grace period.',
+} as const;
+
 /**
  * What APS is and who needs it, as the APS FAQs (`SOURCES.apsFaqs`) state it. `programmes` rests on the
  * FAQs (the certificate goes to universities and uni-assist too) and on TUM's APS page (`SOURCES.tumAps`).
@@ -251,6 +262,7 @@ export const GERMAN_MISSIONS = {
  * below are built from them, and the /requirements questions read them.
  */
 export const DMAT_RULE_VALUES = {
+  jeeExams: 'both JEE Main and JEE Advanced',
   /** Students below this many completed semesters of a bachelor's of this length are exempt. */
   semesterThresholds: { '3-year': 5, '4-year': 7 },
   /** APS registration or complete document shipment before this date exempts that procedure. */
@@ -284,7 +296,7 @@ export const DMAT = {
   /** What dMAT is, as the APS India dMAT page (`SOURCES.dmat`) and g.a.s.t.'s own dMAT page (`SOURCES.test`) both describe it. */
   about: 'dMAT (the digital Master Test) is a standardised academic aptitude test for master’s applicants, run by an organisation called g.a.s.t.',
   /** The one-line rule, in the APS dMAT page's own terms: an element of the APS documents, by intake. */
-  summary: 'From the summer semester 2027 intake onwards, dMAT is part of the APS documents for Indian master’s applicants whose bachelor’s degree is in certain fields. Exemptions apply.',
+  summary: `From the summer semester 2027 intake onwards, dMAT is part of the APS documents for Indian master’s applicants whose bachelor’s degree is in certain fields. Exemptions include applicants who passed ${DMAT_RULE_VALUES.jeeExams}.`,
   /** The one name for the fields the rule lists, wherever the page refers to them. */
   fieldsName: 'dMAT fields',
   fields: 'All B.Tech/B.Eng degrees; other engineering degrees; commerce, accounting, finance, economics; business/management; tourism, travel and hospitality. Integrated or dual degrees count if a component or major falls in these fields.',
@@ -294,6 +306,7 @@ export const DMAT = {
     'bachelor’s and PhD applicants',
     'degrees outside the dMAT fields',
     'officially confirmed exchange, double-degree or university partnership programmes',
+    `applicants who passed ${DMAT_RULE_VALUES.jeeExams}`,
     `students who have completed fewer than ${semesterThresholds['3-year']} semesters of a 3-year degree, or fewer than ${semesterThresholds['4-year']} of a 4-year degree`,
   ],
   sequence: `${DMAT_SEQUENCE.order} ${DMAT_SEQUENCE.otherDocuments}`,
