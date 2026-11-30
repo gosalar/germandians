@@ -219,6 +219,9 @@
 .menuGroupLabel {
   margin: 0;
   @include m.label-font(700, 16px);
+  // Barlow 700 may first load when the menu opens. A fixed line height keeps the label the same
+  // height in the fallback font, so the swap does not push the scrolled menu down.
+  line-height: 1.2;
   color: t.$slate;
 }
 

@@ -615,6 +615,18 @@ test('rapid typing preserves order and full text across reload', async ({ page }
   await part1.pressSequentially(rapidText, { delay: 0 });
   await expect(part1).toHaveValue(rapidText);
 
+  // Saves run behind the shared lock, so the last keystrokes can still be queued when typing ends.
+  // Reload only once the stored outline holds the whole text and no save is waiting.
+  await expect
+    .poll(() =>
+      page.evaluate((key) => {
+        const raw = window.localStorage.getItem(key);
+        return raw === null ? null : (JSON.parse(raw) as { entries: Record<string, string> }).entries['why-subject'];
+      }, STORAGE_KEY),
+    )
+    .toBe(rapidText);
+  await waitForStorageLocksIdle(page);
+
   await page.reload();
   await waitForHydration(page);
   await expect(page.getByRole('textbox', { name: 'Why this subject' })).toHaveValue(rapidText);
