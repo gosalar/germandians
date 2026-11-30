@@ -1,5 +1,6 @@
-// Independent audit of the equation systems in bank.json. Evaluates the printed text directly.
-//   node audit/audit-equations.mjs out/bank.json
+// Independent audit of the equation systems in the question bank. Evaluates the printed text directly.
+// `npm run check:bank` runs it, piping the selected Core tasks to stdin as { figures, equations, latin }.
+// The published files in src/pages/DmatPractice/bank/ have a different shape and cannot be passed in.
 import { readFileSync } from 'node:fs';
 import { holds, lettersOf, spareEquations } from './linear.mjs';
 const bank = JSON.parse(readFileSync(process.argv[2] ?? 0, 'utf8'));

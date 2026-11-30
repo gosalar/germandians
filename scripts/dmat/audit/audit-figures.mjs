@@ -1,4 +1,6 @@
-// Independent audit of the figure sequences in bank.json.
+// Independent audit of the figure sequences in the question bank.
+// `npm run check:bank` runs it, piping the selected Core tasks to stdin as { figures, equations, latin }.
+// The published files in src/pages/DmatPractice/bank/ have a different shape and cannot be passed in.
 import { readFileSync } from 'node:fs';
 const bank = JSON.parse(readFileSync(process.argv[2] ?? 0, 'utf8'));
 const PERIOD = { square: 1, circle: 1, diamond: 1, hexagon: 2, triangle: 4, arrow: 4, angle: 4, halfCircle: 4, trapezoid: 4, flag: 4 };

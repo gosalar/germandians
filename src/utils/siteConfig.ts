@@ -3,8 +3,8 @@ import { toFormEndpoint, toWhatsAppCommunityUrl, toWhatsAppNumber } from './cont
 import { toSiteOrigin } from './publicSite';
 
 /**
- * Editable site settings. These were the design's "props" panel; here they
- * come from `config/.env*` (see `config/.env.example`). Defaults match the design.
+ * Public site settings from `config/.env*` (see `config/.env.example` and the README's Settings table).
+ * Each value is validated here, and an empty or invalid one falls back to a safe default.
  */
 const env = import.meta.env;
 

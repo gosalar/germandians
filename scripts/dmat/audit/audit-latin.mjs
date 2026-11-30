@@ -1,4 +1,6 @@
-// Independent audit of the Latin squares in bank.json. Shares no code with the generator.
+// Independent audit of the Latin squares in the question bank. Shares no code with the generator.
+// `npm run check:bank` runs it, piping the selected Core tasks to stdin as { figures, equations, latin }.
+// The published files in src/pages/DmatPractice/bank/ have a different shape and cannot be passed in.
 import { readFileSync } from 'node:fs';
 const bank = JSON.parse(readFileSync(process.argv[2] ?? 0, 'utf8'));
 const L = ['A', 'B', 'C', 'D', 'E'];

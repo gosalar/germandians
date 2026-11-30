@@ -17,8 +17,6 @@ import type { RequirementTopicId } from './topics';
  *
  * Answers to a follow-up that `visibleFollowUps` does not return are ignored by every function, so a
  * stale answer can never influence a result.
- *
- * Stage 1 fixes the signatures and types; track C implements the bodies without changing them.
  */
 
 /**
