@@ -228,30 +228,6 @@
   }
 }
 
-.clearConfirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1.5px solid t.$navy;
-  background: t.$white;
-}
-
-.clearQuestion {
-  margin: 0;
-  flex: 1 1 auto;
-  @include m.label-font(700, 16px);
-  color: t.$navy;
-}
-
-.clearConfirmActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .clearStatus {
   margin: 0;
   @include m.label-font(600, 15px);
@@ -777,7 +753,6 @@
   .storageNote,
   .storageWarning,
   .clearStatus,
-  .clearConfirm,
   .checkboxRoot,
   .tearEdge,
   .jumpNav,

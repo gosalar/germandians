@@ -1,0 +1,6 @@
+/// Hides an element and its children when the page is printed.
+@mixin print-hide {
+  @media print {
+    display: none;
+  }
+}

@@ -1,0 +1,172 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.summaryCard {
+  background: t.$navy;
+  color: t.$white;
+  border-radius: 20px;
+  padding: clamp(18px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  box-shadow: 0 24px 56px -32px rgba(16, 24, 46, 0.45);
+  @include shared.print-hide;
+}
+
+.summaryHead {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid t.$navy-line;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(22px, 2vw, 26px);
+  line-height: 1.1;
+  color: t.$white;
+}
+
+.totalsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.totalLabel {
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: t.$mist;
+}
+
+.totalValue {
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-size: clamp(42px, 4.5vw, 58px);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: t.$yellow;
+}
+
+.stockSummaryBox {
+  background: t.$navy-raised;
+  border: 1px solid t.$navy-line;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stockSummaryLabel {
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$yellow;
+}
+
+.stockSummaryText {
+  margin: 0;
+  font-family: t.$font-body;
+  font-size: 15px;
+  line-height: 1.45;
+  color: t.$mist-light;
+}
+
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdownTitle {
+  margin: 0;
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$mist;
+}
+
+.breakdownList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breakdownItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid t.$navy-line-soft;
+}
+
+.breakdownLink {
+  font-family: t.$font-body;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  color: t.$mist-light;
+  text-decoration: underline;
+  text-decoration-color: t.$navy-line;
+  text-underline-offset: 3px;
+  @include m.touch-area;
+
+  &:hover {
+    color: t.$yellow;
+    text-decoration-color: t.$yellow;
+  }
+}
+
+.breakdownCount {
+  @include m.label-font(700, 15px);
+  color: t.$yellow;
+  white-space: nowrap;
+}
+
+.browserNote {
+  margin: 0;
+  font-family: t.$font-body;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$mist;
+}
+
+.storageWarning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: t.$cream;
+  color: t.$navy;
+  border: 1.5px solid t.$yellow;
+  font-family: t.$font-body;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.summaryActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.statusRegion {
+  min-height: 0;
+  font-family: t.$font-body;
+  font-size: 14px;
+  line-height: 1.4;
+  color: t.$yellow;
+}

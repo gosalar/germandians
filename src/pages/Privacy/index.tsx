@@ -107,10 +107,8 @@ export default function Privacy() {
             </p>
             <p className={styles.text}>
               Your SOP planner notes stay in your browser on your device, so you can reload the page or print your
-              outline without losing what you typed. To coordinate open tabs, the page stores a small browser-local sync
-              record with no note text, and keeps a temporary recovery copy in your browser while a multi-tab edit
-              conflict is unresolved. The site never sends these notes or records. Choosing “Clear my entries” removes
-              your outline and any recovery copy from your browser.
+              outline without losing what you typed. The site never sends these notes. Choosing “Clear my entries”
+              removes your saved outline from your browser.
             </p>
             <p className={styles.text}>
               The application plan saves the programmes, dates and document lists you enter in this browser. The
@@ -123,8 +121,9 @@ export default function Privacy() {
               removes them, or you can clear this site’s data in your browser.
             </p>
             <p className={styles.text}>
-              If you edit the application plan, credit worksheet, budget or arrival checklist in two tabs, the tool
-              combines separate changes. If they conflict, choose which version to keep before you close the tab.
+              If you edit the application plan, credit worksheet, budget, SOP planner or arrival checklist in two tabs,
+              the tool combines separate changes. If they conflict, choose which version to keep before you close the
+              tab.
             </p>
             <p className={styles.text}>
               The German word decks save your selected deck and which cards you mark in this browser. The site never

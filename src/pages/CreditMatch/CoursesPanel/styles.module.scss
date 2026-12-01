@@ -1,0 +1,187 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.panel {
+  @include shared.panel;
+  @include shared.no-print;
+}
+
+.panelHead {
+  @include shared.panel-head;
+}
+
+.panelTitle {
+  @include shared.panel-title;
+}
+
+.panelDescription {
+  @include shared.panel-description;
+}
+
+.addForm {
+  @include shared.add-form;
+}
+
+.formHeading {
+  @include shared.form-heading;
+}
+
+.addCourseFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr);
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @include m.from(t.$bp-content-columns) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.65fr) minmax(0, 1.2fr);
+
+    > :last-child {
+      grid-column: auto;
+    }
+  }
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.entryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.courseItem {
+  background: t.$paper;
+  border: 1.5px solid t.$line;
+  border-radius: 14px;
+  padding: clamp(14px, 2vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.courseItemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.courseNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: t.$navy;
+  color: t.$yellow;
+  @include m.label-font(700, 15px);
+}
+
+.removeButton {
+  min-height: 44px;
+}
+
+.mappingFieldset {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid t.$hairline;
+  border-radius: 10px;
+  background: t.$white;
+  min-width: 0;
+}
+
+.mappingLegend {
+  padding: 0 6px;
+  @include m.label-font(700, 15px);
+  color: t.$navy;
+}
+
+.draftAreaChecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+}
+
+.checkboxOption {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.allocationRows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.allocationRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: t.$form;
+  border: 1px solid t.$line;
+  min-width: 0;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+  }
+}
+
+.shareInput {
+  min-width: 0;
+}
+
+.courseFoot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.courseMappedNote {
+  margin: 0;
+  @include m.label-font(600, 15px);
+  color: t.$ink-soft;
+}
+
+.warningNote {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid t.$red;
+  background: t.$cream;
+  color: t.$red;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.emptyHint {
+  @include shared.empty-hint;
+}

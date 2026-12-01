@@ -1,0 +1,447 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.programmeCard {
+  background: t.$white;
+  border: 1.5px solid t.$navy;
+  border-radius: 16px;
+  padding: clamp(16px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  box-shadow: 0 18px 42px -30px rgba(16, 24, 46, 0.25);
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid t.$navy;
+}
+
+.cardTitleGroup {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.orderBadge {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: t.$navy;
+  color: t.$yellow;
+  display: inline-grid;
+  place-items: center;
+  @include m.label-font(700, 15px);
+}
+
+.programmeName {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.1;
+  color: t.$navy;
+  overflow-wrap: anywhere;
+}
+
+.universityName {
+  margin: 0;
+  @include m.label-font(700, 17px);
+  color: t.$ink-soft;
+  overflow-wrap: anywhere;
+}
+
+.nextDatePill {
+  @include m.label-font(700, 14px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid t.$navy;
+  background: t.$sand;
+  color: t.$navy;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+
+  &[data-tone='upcoming'] {
+    background: t.$navy;
+    color: t.$yellow;
+  }
+
+  &[data-tone='past'] {
+    background: t.$note;
+    border-color: t.$hairline;
+    color: t.$ink-muted;
+  }
+
+  &[data-tone='empty'] {
+    background: t.$paper;
+    border-style: dashed;
+    color: t.$ink-muted;
+  }
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metaRow {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: t.$ink-strong;
+  min-width: 0;
+}
+
+.metaLabel {
+  @include m.label-font(700, 15px);
+  color: t.$navy;
+}
+
+.metaValue {
+  overflow-wrap: anywhere;
+}
+
+.inlineGuideLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  @include m.label-font(700, 15px);
+  color: t.$navy;
+  text-underline-offset: 3px;
+  @include m.touch-area;
+  @include shared.print-hide;
+
+  &:focus-visible {
+    outline: 3px solid t.$yellow;
+    outline-offset: 3px;
+  }
+}
+
+.externalLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  @include m.label-font(700, 15px);
+  color: t.$navy;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: 3px solid t.$yellow;
+    outline-offset: 3px;
+  }
+}
+
+.printUrl {
+  display: none;
+  font-size: 13px;
+  color: t.$ink-soft;
+  overflow-wrap: anywhere;
+}
+
+.subSection {
+  background: t.$paper;
+  border: 1px solid t.$hairline;
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.subSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.subSectionTitle {
+  margin: 0;
+  @include m.label-font(700, 17px);
+  color: t.$navy;
+}
+
+.docSummary {
+  @include m.label-font(700, 14px);
+  color: t.$ink-muted;
+}
+
+.subEmpty {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: t.$ink-muted;
+}
+
+.entryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entryRow {
+  background: t.$white;
+  border: 1px solid t.$hairline;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.dateInfo {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.dateCode {
+  @include m.label-font(700, 16px);
+  color: t.$navy;
+}
+
+.dateText {
+  font-size: 15px;
+  line-height: 1.4;
+  color: t.$ink-strong;
+  overflow-wrap: anywhere;
+}
+
+.docInfo {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.docLabel {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: t.$navy;
+  overflow-wrap: anywhere;
+}
+
+.docStatusBadge {
+  @include m.label-font(700, 13px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid t.$navy;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &[data-status='ready'] {
+    background: t.$status-green-bg;
+    border-color: t.$status-green-border;
+    color: t.$status-green-ink;
+  }
+
+  &[data-status='missing'] {
+    background: t.$highlight;
+    border-color: t.$navy;
+    color: t.$navy;
+  }
+}
+
+.entryControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  @include shared.print-hide;
+}
+
+.statusToggleGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.statusToggle {
+  @include m.label-font(700, 14px);
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid t.$navy;
+  background: t.$paper;
+  color: t.$navy;
+  cursor: pointer;
+
+  &:hover {
+    background: t.$sand;
+  }
+
+  &[aria-pressed='true'] {
+    background: t.$navy;
+    color: t.$yellow;
+  }
+
+  &:focus-visible {
+    outline: 3px solid t.$yellow;
+    outline-offset: 3px;
+  }
+}
+
+.compactButton {
+  min-height: 44px;
+}
+
+.inlineForm {
+  padding-top: 8px;
+  border-top: 1px dashed t.$hairline;
+  @include shared.inline-form-grid;
+  @include shared.print-hide;
+}
+
+.inlineFormFull {
+  grid-column: 1 / -1;
+}
+
+.fieldset {
+  @include shared.fieldset;
+}
+
+.legend {
+  @include shared.legend;
+}
+
+.docStatusRadios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.docRadioLabel {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid t.$hairline;
+  background: t.$white;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  @include m.label-font(700, 15px);
+  color: t.$navy;
+
+  &[data-selected] {
+    border-color: t.$navy;
+    background: t.$cream;
+  }
+}
+
+.radioInput {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: t.$navy;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid t.$yellow;
+    outline-offset: 3px;
+  }
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid t.$hairline;
+  @include shared.print-hide;
+}
+
+.editBox {
+  background: t.$form;
+  border: 1.5px solid t.$navy;
+  border-radius: 12px;
+  padding: clamp(14px, 2vw, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  @include shared.print-hide;
+}
+
+.editActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media print {
+  .programmeCard {
+    box-shadow: none;
+    border: 1.5px solid t.$black;
+    border-radius: 8px;
+    padding: 14px 16px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .subSection {
+    background: t.$white;
+    border-color: t.$line;
+    padding: 10px 12px;
+  }
+
+  .entryRow {
+    padding: 4px 8px;
+    border-color: t.$line;
+  }
+
+  .printUrl {
+    display: inline;
+  }
+
+  .nextDatePill {
+    background: t.$white;
+    color: t.$black;
+    border-color: t.$black;
+
+    &[data-tone='upcoming'] {
+      background: t.$white;
+      color: t.$black;
+    }
+  }
+}

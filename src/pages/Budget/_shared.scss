@@ -1,0 +1,115 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+/// One numbered block of the budget worksheet.
+/// Adjacent section dividers are styled on `.worksheet > section + section` in `Budget/styles.module.scss`
+/// so boundaries between `BudgetInputs` and `OfficialFeesSection` keep the same hairline divider.
+@mixin form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+  min-width: 0;
+}
+
+@mixin group-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@mixin group-title {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(19px, 1.8vw, 23px);
+  line-height: 1.12;
+  color: t.$navy;
+}
+
+/// Two-column, subgrid-aligned field grid that collapses to one column.
+@mixin field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  align-items: start;
+
+  @include m.below(t.$bp-stages-2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Side by side, each cell takes four rows of the grid (label, input, error, hint) so a label that
+  // wraps onto two lines does not push its input out of line with its neighbour.
+  @include m.from(t.$bp-stages-2) {
+    row-gap: 0;
+  }
+}
+
+@mixin field-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  @include m.from(t.$bp-stages-2) {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding-bottom: 14px;
+
+    // The Mantine field wrapper gives up its own box so its label, input and error join the rows.
+    > :first-child {
+      display: contents;
+    }
+
+    label {
+      align-self: start;
+      margin-bottom: 6px;
+    }
+
+    > p {
+      margin-top: 6px;
+    }
+  }
+}
+
+@mixin field-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$slate;
+}
+
+/// Pressable preset or fee toggle pill.
+@mixin toggle-pill {
+  background: t.$paper;
+  color: t.$navy;
+  border: 1.5px solid t.$hairline;
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 44px;
+  @include m.label-font(700, 15px);
+  cursor: pointer;
+  transition:
+    background var(--motion-duration, 0.2s),
+    color var(--motion-duration, 0.2s),
+    border-color var(--motion-duration, 0.2s);
+
+  &:hover {
+    border-color: t.$navy;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px t.$yellow;
+    border-color: t.$navy;
+  }
+
+  &[aria-pressed='true'] {
+    background: t.$navy;
+    color: t.$yellow;
+    border-color: t.$navy;
+  }
+}

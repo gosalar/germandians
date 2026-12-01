@@ -1,0 +1,42 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.panel {
+  @include shared.panel;
+  @include shared.no-print;
+}
+
+.panelHead {
+  @include shared.panel-head;
+}
+
+.panelTitle {
+  @include shared.panel-title;
+}
+
+.panelDescription {
+  @include shared.panel-description;
+}
+
+.contextGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @include m.from(t.$bp-content-columns) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :last-child {
+      grid-column: auto;
+    }
+  }
+}

@@ -1,0 +1,88 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.panel {
+  @include shared.panel;
+  @include shared.no-print;
+}
+
+.panelHead {
+  @include shared.panel-head;
+}
+
+.panelTitle {
+  @include shared.panel-title;
+}
+
+.panelDescription {
+  @include shared.panel-description;
+}
+
+.addForm {
+  @include shared.add-form;
+}
+
+.formHeading {
+  @include shared.form-heading;
+}
+
+.addAreaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) auto;
+  }
+}
+
+.addButtonWrap {
+  @include m.from(t.$bp-mobile) {
+    padding-top: 28px;
+  }
+}
+
+.entryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.areaItem {
+  background: t.$paper;
+  border: 1px solid t.$hairline;
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) auto;
+  }
+}
+
+.removeWrap {
+  display: flex;
+  justify-content: flex-start;
+
+  @include m.from(t.$bp-mobile) {
+    padding-top: 28px;
+    justify-content: flex-end;
+  }
+}
+
+.removeButton {
+  min-height: 44px;
+}
+
+.emptyHint {
+  @include shared.empty-hint;
+}

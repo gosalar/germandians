@@ -1,0 +1,452 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+// Right column: Summary, breakdown and official blocked-account reference
+.summary {
+  background: t.$navy;
+  color: t.$white;
+  border-radius: 24px;
+  padding: clamp(18px, 2.6vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  box-shadow: 0 28px 64px -32px rgba(16, 24, 46, 0.45);
+}
+
+.liveSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px solid t.$navy-line;
+}
+
+.summaryHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summaryKicker {
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$yellow;
+}
+
+.summaryTitle {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(22px, 2vw, 27px);
+  line-height: 1.12;
+  color: t.$white;
+  text-wrap: balance;
+}
+
+.validationBanner {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: t.$navy-raised;
+  border: 1.5px solid t.$yellow;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: t.$yellow;
+}
+
+.totalsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include m.below(t.$bp-stages-2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.totalCard {
+  background: t.$navy-raised;
+  border: 1px solid t.$navy-line;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cardLabel {
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$mist;
+}
+
+.cardEur {
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(32px, 3.4vw, 44px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: t.$yellow;
+  overflow-wrap: anywhere;
+}
+
+.unconvertedNote {
+  @include m.label-font(600, 14px);
+  color: t.$mist-light;
+}
+
+.cardInr {
+  @include m.label-font(700, 17px);
+  line-height: 1.35;
+  color: t.$white;
+  overflow-wrap: anywhere;
+}
+
+.rateNote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$mist;
+}
+
+// Receipt-toned breakdown card
+.breakdownCard {
+  background: t.$receipt;
+  color: t.$navy;
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.breakdownTitle {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: 20px;
+  line-height: 1.1;
+  color: t.$navy;
+}
+
+.breakdownTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  th,
+  td {
+    padding: 9px 10px 9px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid t.$line;
+  }
+
+  th:not(:first-child),
+  td {
+    text-align: right;
+    @include m.label-font(700, 16px);
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+}
+
+.breakdownHead th {
+  @include m.label-font(700, 14px);
+  color: t.$slate;
+  border-bottom: 1.5px solid t.$navy;
+}
+
+.breakdownBody th {
+  font-family: t.$font-body;
+  font-weight: 600;
+  color: t.$ink-strong;
+}
+
+.breakdownFoot th,
+.breakdownFoot td {
+  padding-top: 12px;
+  border-top: 2px solid t.$navy;
+  border-bottom: 0;
+  font-weight: 800;
+  color: t.$navy;
+}
+
+@include m.below(t.$bp-stages-2) {
+  .breakdownTable,
+  .breakdownBody,
+  .breakdownFoot,
+  .breakdownRow {
+    display: block;
+  }
+
+  .breakdownHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .breakdownRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid t.$line;
+
+    th,
+    td {
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+
+    th {
+      grid-column: 1 / -1;
+    }
+
+    td::before {
+      content: attr(data-currency) ': ';
+      font-weight: 500;
+      color: t.$slate;
+    }
+  }
+
+  .breakdownFoot .breakdownRow {
+    padding-top: 12px;
+    border-top: 2px solid t.$navy;
+    border-bottom: 0;
+  }
+}
+
+// Official blocked-account reference card, clearly separated from personal figures
+.blockedCard {
+  background: t.$paper;
+  color: t.$navy;
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1.5px dashed t.$navy;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.blockedHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blockedGermanTag {
+  margin: 0;
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$slate;
+}
+
+.blockedTitle {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: 20px;
+  line-height: 1.12;
+  color: t.$navy;
+}
+
+.blockedDistinction {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: t.$ink-strong;
+}
+
+.blockedFigures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  @include m.below(t.$bp-stages-2) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.blockedFigureBox {
+  background: t.$white;
+  border: 1px solid t.$hairline;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.blockedFigureLabel {
+  @include m.label-font(600, 13px);
+  color: t.$slate;
+}
+
+.blockedFigureEur {
+  @include m.label-font(800, 20px);
+  color: t.$navy;
+}
+
+.blockedFigureInr {
+  @include m.label-font(600, 15px);
+  color: t.$ink;
+}
+
+.blockedDetail {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: t.$ink;
+}
+
+// Guide links and profile review CTA
+.guidesCard {
+  background: t.$paper;
+  color: t.$navy;
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.guidesHeading {
+  margin: 0;
+  @include m.label-font(700, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$green;
+}
+
+.guidesBody {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.48;
+  color: t.$ink-strong;
+}
+
+.guideLinks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.guideLink {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+  @include m.touch-area;
+
+  @media (pointer: coarse) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.ctaRow {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1.5px solid t.$hairline;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.zeroFeeCallout {
+  display: inline-flex;
+  align-items: center;
+  background: t.$white;
+  border: 1.5px dashed t.$navy;
+  border-radius: 10px;
+  padding: 8px 14px;
+  color: t.$navy;
+}
+
+.zeroFeeText {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+@media print {
+  .guidesCard {
+    display: none;
+  }
+
+  .summary {
+    order: -1;
+    background: t.$white;
+    color: t.$navy;
+    border: 1.5px solid t.$navy;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: none;
+    // The summary may split between its cards, so the page fills from the first sheet. Each card
+    // below stays whole.
+    break-inside: auto;
+  }
+
+  .summaryHead,
+  .totalsGrid,
+  .totalCard,
+  .breakdownCard,
+  .blockedCard {
+    break-inside: avoid;
+  }
+
+  .summaryHead {
+    break-after: avoid;
+  }
+
+  .liveSummary {
+    border-bottom-color: t.$navy;
+  }
+
+  .summaryKicker,
+  .summaryTitle,
+  .cardLabel,
+  .cardEur,
+  .cardInr,
+  .unconvertedNote,
+  .rateNote {
+    color: t.$navy;
+  }
+
+  .totalCard {
+    background: t.$white;
+    border: 1px solid t.$navy;
+  }
+
+  .breakdownCard,
+  .blockedCard {
+    background: t.$white;
+    border: 1px solid t.$navy;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+}

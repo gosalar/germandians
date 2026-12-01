@@ -276,9 +276,15 @@ test('browser storage survives reload with zero hydration warnings, clears via C
     .check();
   await page.getByRole('button', { name: 'Add course', exact: true }).click();
 
+  // The shared draft saves behind a lock, so wait for the new course before reloading.
   await expect
-    .poll(() => page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY))
-    .not.toBeNull();
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(window.localStorage.getItem(key) ?? 'null')?.courses?.length ?? 0,
+        STORAGE_KEY,
+      ),
+    )
+    .toBe(1);
 
   // Reload and confirm state survives without hydration warnings
   await page.reload();
@@ -516,7 +522,7 @@ test('a failed save or a failed clear is reported, never shown as success', asyn
   expect(issues).toEqual([]);
 });
 
-test('clearing asks first, moves focus to Yes and back to the button on Cancel, and keeps the entries', async ({ page }) => {
+test('clearing asks first, focuses Cancel and back to the button on Cancel, and keeps the entries', async ({ page }) => {
   await page.goto('/credit-match');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
   const university = page.getByLabel('University (optional)', { exact: true });
@@ -526,7 +532,7 @@ test('clearing asks first, moves focus to Yes and back to the button on Cancel, 
   await clear.click();
   const group = page.getByRole('group', { name: 'Clear all entries?' });
   await expect(group).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Yes, clear', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
 
   await group.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(group).toHaveCount(0);
@@ -538,3 +544,38 @@ test('clearing asks first, moves focus to Yes and back to the button on Cancel, 
   await expect(rules).not.toHaveAttribute('open', '');
   await expect(rules).toContainText('credit multiplier');
 });
+
+test('removing a subject area that is ticked in the add-course draft leaves no dangling allocation', async ({
+  page,
+}) => {
+  await page.goto('/credit-match');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+
+  await page.getByLabel('Subject area', { exact: true }).fill('Mathematics');
+  await page.getByLabel('Required credits', { exact: true }).fill('12');
+  await page.getByRole('button', { name: 'Add subject area', exact: true }).click();
+  await expect(page.getByLabel('Subject area', { exact: true })).toBeFocused();
+
+  // Tick the area in the add-course draft, then remove the area before adding the course.
+  await page.getByRole('checkbox', { name: 'Mathematics', exact: true }).check();
+  await page.getByRole('button', { name: 'Remove subject area: Mathematics', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Mathematics', exact: true })).toHaveCount(0);
+
+  await page.getByLabel('Course title', { exact: true }).fill('Linear algebra');
+  await page.getByLabel('Transcript credits', { exact: true }).fill('6');
+  await page.getByRole('button', { name: 'Add course', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove course: Linear algebra', exact: true })).toBeVisible();
+
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(window.localStorage.getItem(key) ?? 'null'),
+        STORAGE_KEY,
+      ),
+    )
+    .toMatchObject({
+      areas: [],
+      courses: [{ title: 'Linear algebra', allocations: [] }],
+    });
+});
+

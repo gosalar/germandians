@@ -136,10 +136,10 @@ test('production privacy text follows configuration and transport without placeh
 
   const collect = section('What we collect');
   await expect(collect).toContainText(
-    'To coordinate open tabs, the page stores a small browser-local sync record with no note text, and keeps a temporary recovery copy in your browser while a multi-tab edit conflict is unresolved.',
+    'Choosing “Clear my entries” removes your saved outline from your browser.',
   );
   await expect(collect).toContainText(
-    'Choosing “Clear my entries” removes your outline and any recovery copy from your browser.',
+    'If you edit the application plan, credit worksheet, budget, SOP planner or arrival checklist in two tabs, the tool combines separate changes.',
   );
   if (configured) {
     await expect(collect).toContainText(

@@ -1,0 +1,295 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.partCard {
+  background: t.$form;
+  border: 1.5px solid t.$navy;
+  border-radius: 16px;
+  padding: clamp(16px, 2.2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  scroll-margin-top: 88px;
+}
+
+.partHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.partTitle {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.15;
+  color: t.$navy;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.partLabel {
+  cursor: pointer;
+  color: inherit;
+}
+
+.partNumber {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 5px;
+  background: t.$navy;
+  color: t.$yellow;
+  display: grid;
+  place-items: center;
+  @include m.label-font(800, 15px);
+  line-height: 1;
+}
+
+.partMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wordPill {
+  @include m.label-font(700, 15px);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: t.$sand;
+  color: t.$navy;
+  border: 1px solid t.$hairline;
+  white-space: nowrap;
+}
+
+.flagBadge {
+  background: t.$highlight;
+  color: t.$navy;
+  border: 1.5px solid t.$navy;
+  @include m.label-font(700, 14px);
+  @include shared.print-hide;
+}
+
+.guidance {
+  margin: 0;
+  font-family: t.$font-body;
+  font-size: 16px;
+  line-height: 1.5;
+  color: t.$ink;
+}
+
+.fieldRoot {
+  display: flex;
+  flex-direction: column;
+  @include shared.print-hide;
+}
+
+.fieldRoot .textarea {
+  width: 100%;
+  height: auto;
+  min-height: 148px;
+  padding: 12px 14px;
+  border: 1.5px solid t.$navy;
+  border-radius: 8px;
+  background: t.$white;
+  font-family: t.$font-body;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.6;
+  color: t.$navy;
+  resize: vertical;
+  scroll-margin-top: 92px;
+  scroll-margin-bottom: 108px;
+
+  &::placeholder {
+    color: t.$placeholder;
+    opacity: 1;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 3px t.$yellow;
+  }
+}
+
+.flagsPanel {
+  background: t.$cream;
+  border: 1.5px solid t.$navy;
+  border-radius: 12px;
+  padding: 14px clamp(12px, 1.8vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  @include shared.print-hide;
+}
+
+.flagsTitle {
+  margin: 0;
+  @include m.label-font(800, 15px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$navy;
+}
+
+.previewBox {
+  background: t.$white;
+  border: 1px solid t.$hairline;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.previewLabel {
+  @include m.label-font(700, 13px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: t.$ink-muted;
+}
+
+.annotatedPreview {
+  margin: 0;
+  font-family: t.$font-body;
+  font-size: 16px;
+  line-height: 1.65;
+  color: t.$ink-strong;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.matchedMark {
+  background: t.$highlight;
+  color: t.$navy;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border-bottom: 2.5px solid t.$navy;
+  font-weight: 600;
+}
+
+.matchedRef {
+  @include m.label-font(800, 13px);
+  margin-left: 3px;
+  color: t.$navy;
+}
+
+.matchList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.matchItem {
+  background: t.$white;
+  border: 1px solid t.$line;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.matchHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.matchNumber {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: t.$red;
+  color: t.$white;
+  display: grid;
+  place-items: center;
+  @include m.label-font(800, 14px);
+}
+
+.matchPhrase {
+  font-family: t.$font-body;
+  font-weight: 800;
+  font-size: 16px;
+  color: t.$navy;
+}
+
+.matchTag {
+  @include m.label-font(700, 13px);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: t.$khaki;
+  color: t.$navy;
+  border: 1px solid t.$navy;
+}
+
+.matchDetail {
+  margin: 0;
+  font-family: t.$font-body;
+  font-size: 15px;
+  line-height: 1.5;
+  color: t.$ink-strong;
+}
+
+.printPartBody {
+  display: none;
+}
+
+@media print {
+  .partCard {
+    background: t.$white;
+    border: 1px solid t.$black;
+    border-radius: 6px;
+    padding: 14px 16px;
+    break-inside: avoid;
+  }
+
+  .partNumber {
+    background: transparent;
+    color: t.$black;
+    border: 1px solid t.$black;
+  }
+
+  .wordPill {
+    background: transparent;
+    color: t.$black;
+    border-color: t.$black;
+  }
+
+  .guidance {
+    font-size: 13px;
+    color: t.$ink;
+  }
+
+  .printPartBody {
+    display: block;
+    margin: 4px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid t.$line;
+    font-family: t.$font-body;
+    font-size: 14px;
+    line-height: 1.55;
+    color: t.$black;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+
+    &[data-empty='true'] {
+      color: t.$ink-muted;
+      font-style: italic;
+    }
+  }
+}

@@ -1,0 +1,71 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.toolbar {
+  margin-top: clamp(16px, 2vw, 24px);
+  background: t.$white;
+  border: 1.5px solid t.$navy;
+  border-radius: 14px;
+  padding: clamp(14px, 2vw, 18px) clamp(14px, 2.2vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  @include shared.print-hide;
+}
+
+.toolbarTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.storageNotes {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.storageNote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$ink-soft;
+}
+
+.storageWarning {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: t.$red;
+}
+
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  @include m.below(t.$bp-short-labels) {
+    width: 100%;
+
+    > * {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+.liveStatus {
+  margin: 0;
+  @include m.label-font(600, 15px);
+  color: t.$ink-strong;
+
+  &:empty {
+    display: none;
+  }
+}

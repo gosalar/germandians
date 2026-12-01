@@ -1,17 +1,11 @@
+import { escapeCsvField } from '../csv.ts';
 import { formatCredits } from './logic.ts';
 import type { CreditMatchWorksheet, CsvCopy, WorksheetSummary } from './types.ts';
 
-/** Escapes commas, quotes and line breaks according to RFC 4180. */
-export function escapeCsvCell(value: string): string {
-  const asText = /^[\t\r\n]|^[\s\p{Cc}]*[=+\-@＝＋－＠]/u.test(value) ? `'${value}` : value;
-  if (/[",\r\n]/.test(asText)) {
-    return `"${asText.replaceAll('"', '""')}"`;
-  }
-  return asText;
-}
+export { escapeCsvField as escapeCsvCell };
 
 function formatCsvRow(cells: readonly string[]): string {
-  return cells.map(escapeCsvCell).join(',');
+  return cells.map(escapeCsvField).join(',');
 }
 
 export function buildCreditMatchCsv(

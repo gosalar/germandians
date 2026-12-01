@@ -1,14 +1,8 @@
+import { escapeCsvField } from '../csv.ts';
 import { nextUpcomingDate, sortDateEntries } from './sort.ts';
 import type { ApplicationRoute, PlannedProgramme } from './types.ts';
 
-/** Escapes a single CSV field according to RFC 4180 (commas, double quotes, CR and LF). */
-export function escapeCsvField(value: string): string {
-  const asText = /^[\t\r\n]|^[\s\p{Cc}]*[=+\-@＝＋－＠]/u.test(value) ? `'${value}` : value;
-  if (/[",\r\n]/.test(asText)) {
-    return `"${asText.replaceAll('"', '""')}"`;
-  }
-  return asText;
-}
+export { escapeCsvField };
 
 export interface BuildPlanCsvOptions {
   headers: readonly [string, string, string, string, string, string, string, string];

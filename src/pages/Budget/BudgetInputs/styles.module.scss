@@ -1,0 +1,139 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.formGroup {
+  @include shared.form-group;
+}
+
+.groupHeader {
+  @include shared.group-header;
+}
+
+.groupTitle {
+  @include shared.group-title;
+}
+
+.groupLead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: t.$ink;
+  text-wrap: pretty;
+}
+
+.subGroupTitle {
+  margin: 0;
+  @include m.label-font(700, 16px);
+  color: t.$navy;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.presetButton {
+  @include shared.toggle-pill;
+}
+
+.fieldGrid {
+  @include shared.field-grid;
+}
+
+.fieldCell {
+  @include shared.field-cell;
+}
+
+.fieldHint {
+  @include shared.field-hint;
+}
+
+.sourceFactList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inlineFact {
+  background: t.$note;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inlineFactText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: t.$ink-strong;
+}
+
+.customSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.customList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.customRow {
+  background: t.$white;
+  border: 1px solid t.$line;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+
+  @include m.below(t.$bp-stages-2) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.removeButton {
+  align-self: end;
+
+  @include m.below(t.$bp-stages-2) {
+    align-self: flex-start;
+  }
+}
+
+.addCustomRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+@media print {
+  .formGroup {
+    break-inside: avoid;
+  }
+
+  .groupHeader,
+  .groupTitle {
+    break-after: avoid;
+  }
+
+  .presets,
+  .addCustomRow,
+  .removeButton {
+    display: none;
+  }
+}

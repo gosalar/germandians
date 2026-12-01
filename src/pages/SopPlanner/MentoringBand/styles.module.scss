@@ -1,0 +1,103 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.mentoringSection {
+  background: t.$sand;
+  border-top: 1.5px solid t.$line;
+  padding: clamp(48px, 6vw, 80px) clamp(20px, 5vw, 72px);
+  @include shared.print-hide;
+}
+
+.mentoringCard {
+  background: t.$white;
+  border: 2px solid t.$navy;
+  border-radius: 20px;
+  padding: clamp(22px, 3vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  @include m.pop-shadow(6px);
+
+  @include m.from(t.$bp-content-columns) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+  }
+}
+
+.mentoringCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mentoringKicker {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  @include m.label-font(800, 15px);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: t.$navy;
+}
+
+.mentoringKickerEn {
+  @include m.label-font(600, 15px);
+  text-transform: none;
+  letter-spacing: normal;
+  color: t.$ink-muted;
+}
+
+.mentoringTitle {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.02;
+  color: t.$navy;
+}
+
+.mentoringBody {
+  @include m.body-copy;
+  color: t.$ink-strong;
+}
+
+.mentoringDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mentoringFacts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-family: t.$font-body;
+    font-size: 16px;
+    line-height: 1.45;
+    color: t.$ink-strong;
+  }
+}
+
+.factBullet {
+  @include m.square-bullet(9px, 2px, 7px);
+  background: t.$navy;
+}
+
+.mentoringActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

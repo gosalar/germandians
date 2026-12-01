@@ -492,7 +492,7 @@ test('a failed save or a failed clear is reported, never shown as success', asyn
   expect(issues).toEqual([]);
 });
 
-test('clearing asks first, moves focus to Yes and back to the button on Cancel, and keeps the plan', async ({ page }) => {
+test('clearing asks first, moves focus to Cancel and back to the button on Cancel, and keeps the plan', async ({ page }) => {
   await page.goto('/application-plan');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
   await page.getByLabel('Programme name', { exact: true }).fill('Computer Science');
@@ -504,7 +504,7 @@ test('clearing asks first, moves focus to Yes and back to the button on Cancel, 
   await clear.click();
   const group = page.getByRole('group', { name: 'Clear all entries?' });
   await expect(group).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Yes, clear', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
 
   await group.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(group).toHaveCount(0);

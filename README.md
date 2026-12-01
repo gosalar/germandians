@@ -35,9 +35,9 @@ npm run test:ux       # includes the dMAT guide, practice flows, clock and brows
 npm run test:recheck  # viewport sweep of a build you are already serving
 ```
 
-`npm run test:unit` runs Node's built-in test runner (no extra dependency) over `tests/unit/`, whose tree mirrors `src/utils/` module for module. It covers the shared pure logic: grade conversion and its summary lines, the three-way draft merge, dMAT marking, session timing and stamps, and the requirements rules and question data. A small resolve hook (`tests/unit/support/register.mjs`) lets it import the app's `@/` alias. It runs in seconds and does not need a browser; the UX suite still covers behaviour in the rendered page.
+`npm run test:unit` runs Node's built-in test runner (no extra dependency) over `tests/unit/`, whose tree mirrors `src/utils/` module for module. It covers the shared pure logic: grade conversion and its summary lines, the three-way draft merge, SOP outline storage and analysis, CSV escaping, focus visibility, dMAT marking, session timing and stamps, and the requirements rules and question data. A small resolve hook (`tests/unit/support/register.mjs`) lets it import the app's `@/` alias. It runs in seconds and does not need a browser; the UX suite still covers behaviour in the rendered page.
 
-`npm run test:ux` builds two isolated production variants under `test-results/ux-builds/` and runs the Playwright suite in `tests/ux/` against them: 470 cases in 30 spec files. `playwright.ux.config.ts` chooses the specs for each variant. Locally the tests use your installed Chrome; CI uses Playwright's Chromium. No test sends a real enquiry.
+`npm run test:ux` builds two isolated production variants under `test-results/ux-builds/` and runs the Playwright suite in `tests/ux/` against them: 467 cases in 30 spec files. `playwright.ux.config.ts` chooses the specs for each variant. Locally the tests use your installed Chrome; CI uses Playwright's Chromium. No test sends a real enquiry.
 
 | Variant | What it pins |
 | --- | --- |
@@ -51,7 +51,7 @@ Both variants also pin the intake status and the seat settings. What the suite c
 - **Pages and navigation.** The home links to the about, community and German pages, the About group in the header and the phone menu, and direct loads of each page with and without a trailing slash.
 - **Requirements.** The guide is in the page HTML without any answers, and every topic shows an official source with its review date. The dMAT detail, the costs and the common questions. How answers drive the next steps and the stamps, including the JEE exemption and VPD deadlines. A follow-up loses its answer when it is hidden. An answers summary goes with a request only when the visitor ticks it. Answers and a valid grade survive client-side navigation and clear on reload. The phone question flow by keyboard.
 - **dMAT.** Guide navigation, all three practice modes, the four mocks, keyboard answers, the clock, local storage, legacy v1 figure sessions, the practice record, attempt history and a test screen that fails to load.
-- **Student tools.** Independent edits and conflicts in two tabs, the fallback when Web Locks are unavailable, and blocked saves and clears. The SOP planner has separate tests for conflict recovery.
+- **Student tools.** Independent edits and conflicts in two tabs, the fallback when Web Locks are unavailable, and blocked saves and clears, across all five `useSharedDraft` tools (the application plan, credit worksheet, budget, SOP planner and arrival checklist).
 - **Shared checks.** An axe accessibility scan (development dependency `@axe-core/playwright`), keyboard focus against the sticky elements, the skip link, sharing metadata, the sitemap, and a sweep of every page at 22 viewport sizes for sideways overflow, console errors and the main controls, including the header row at 1219, 1220 and 1221px.
 
 To run one spec against those freshly built variants, build them and pass the spec to Playwright:
@@ -191,12 +191,12 @@ src/
 │   ├── Dmat/                       # official format, registration and test-day guide
 │   ├── DmatPractice/               # start and breaks; the runner, record and question files load on demand (screens.ts, bank/, bank/legacy-v1/);
 │   │                               # History lists past attempts as task counts, saved in this browser only
-│   ├── ApplicationPlan/            # programme list with dates, document lists and export
-│   ├── CreditMatch/                # subject credits and course mappings
+│   ├── ApplicationPlan/            # programme list with dates, document lists and export; slices PlanToolbar, RouteSelector, AddProgrammeForm, ProgrammeCard
+│   ├── CreditMatch/                # subject credits and course mappings; slices Toolbar, ProgrammeContextPanel, SubjectAreasPanel, CoursesPanel, SummarySheet, SourcesPanel
 │   ├── GermanWords/                # searchable glossary, grouped by topic
-│   ├── Budget/                     # study budget planner in euros and rupees; copy in data.ts
+│   ├── Budget/                     # study budget planner in euros and rupees; slices WorksheetHeader, BudgetInputs, OfficialFeesSection, BudgetSummary; copy in data.ts
 │   ├── Arrival/                    # arrival checklist: steps after landing, ticked in this browser only; copy and sources in data.ts
-│   ├── SopPlanner/                 # five-part Statement of Purpose outline, stock-phrase check and multi-tab conflict panel; copy in data.ts
+│   ├── SopPlanner/                 # five-part Statement of Purpose outline and stock-phrase check; slices PartCard, SummarySidebar, MentoringBand; copy in data.ts
 │   ├── About/                      # data.ts holds the copy and TEAM; TeamGallery (portraits and profile dialog), Portraits (stand-in animals), ExperienceRecord
 │   ├── Community/                  # community page; channels and copy in data.ts
 │   ├── LearnGerman/                # German lessons page, enquiry form and themed word decks
@@ -210,6 +210,7 @@ src/
 │   ├── CommunityBand/, MentoringOffer/  # reusable community and service sections
 │   ├── ContentContainer/, MinimalNav/, PageHeader/  # shared layout pieces
 │   ├── DraftConflict/              # conflict message and version choices for saved worksheets and checklists
+│   ├── InlineConfirm/              # Cancel-first destructive confirmation group (useInlineConfirm)
 │   └── SiteHeader (with NavGroup), SiteFooter, MobileActionBar, SkipLink, Brand, HomeSectionLink, SourceNote, DmatNote
 ├── contexts/PageChrome/            # menu state, hero/form visibility and immersive practice screens
 ├── contexts/VisitAnswers/          # marks typed on /check and answers given on /requirements, kept in memory for the visit
@@ -225,7 +226,9 @@ src/
                                     # dmat/ (session timing, marking, history and storage); budget/ (budget totals and storage);
                                     # applicationPlan/ (programme planning and export); creditMatch/ (course mappings and export);
                                     # useSharedDraft, mergeDraft and draftLock (coordinate local worksheet edits);
-                                    # sopPlanner/ (word counts, stock-phrase check and locked multi-tab storage);
+                                    # sopPlanner/ (word counts, stock-phrase check and useSharedDraft storage adapter);
+                                    # csv (shared RFC 4180 + formula-injection escaper), browserFile (text download),
+                                    # focus (scroll focus clear of the sticky header and phone action bar);
                                     # communityChannels (the community rows), germanWords (everyday word cards for
                                     # Learn German and the dMAT break), createItemId (IDs for new worksheet entries),
                                     # motion (reduced-motion check); metadata, publicSite, contactSettings, styles

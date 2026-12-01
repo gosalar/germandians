@@ -159,12 +159,18 @@ test('ticking, unticking, keyboard toggling, reload persistence and Clear my ent
   await expect(summary).toContainText('2/9');
   await expect(summary).toContainText('2 of 9 steps ticked · 7 left');
 
-  // Verify stored JSON shape under germandians:arrival
-  const storedRaw = await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY);
-  expect(JSON.parse(storedRaw ?? 'null')).toEqual({
-    version: 1,
-    ticked: ['moving-in', 'city-registration'],
-  });
+  // Verify stored JSON shape under germandians:arrival (the shared draft writes behind a lock).
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(window.localStorage.getItem(key) ?? 'null'),
+        STORAGE_KEY,
+      ),
+    )
+    .toEqual({
+      version: 1,
+      ticked: ['moving-in', 'city-registration'],
+    });
 
   // Reload preserves ticked items
   await page.reload();
@@ -179,7 +185,8 @@ test('ticking, unticking, keyboard toggling, reload persistence and Clear my ent
   const clearButton = page.getByRole('button', { name: 'Clear my entries', exact: true });
   await clearButton.click();
   await expect(page.getByText('Clear all entries?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Yes, clear' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Yes, clear' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByText('Clear all entries?')).toBeHidden();
   await expect(clearButton).toBeFocused();

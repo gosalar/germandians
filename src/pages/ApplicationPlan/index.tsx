@@ -1,662 +1,35 @@
-import { Button, TextInput } from '@mantine/core';
-import { useForm } from '@mantine/form';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import ContentContainer from '@/components/ContentContainer';
-import DraftConflict from '@/components/DraftConflict';
+import { useInlineConfirm } from '@/components/InlineConfirm/useInlineConfirm';
 import PageHeader from '@/components/PageHeader';
 import SourceNote from '@/components/SourceNote';
 import { useSettleHashScroll } from '@/hooks/useSettleHashScroll';
 import {
-  PLAN_INPUT_LENGTHS,
   applicationPlanDraft,
   buildIcsCalendar,
   buildPlanCsv,
-  getProgrammeUrl,
-  isValidIsoDate,
-  isValidProgrammeUrl,
-  nextUpcomingDate,
-  sortDateEntries,
   sortProgrammesByUpcomingDate,
   todayIsoLocal,
-  type ApplicationRoute,
   type DocumentStatus,
   type PlanDateEntry,
   type PlanDocumentItem,
   type PlannedProgramme,
 } from '@/utils/applicationPlan';
+import { downloadBrowserFile } from '@/utils/browserFile';
 import { SECTIONS } from '@/utils/constants';
 import { createItemId } from '@/utils/createItemId';
+import { focusFieldById } from '@/utils/focus';
 import { mergeDraft } from '@/utils/mergeDraft';
 import { useSharedDraft } from '@/utils/useSharedDraft';
 
-import {
-  APPLICATION_PLAN_COPY,
-  APPLICATION_ROUTE_OPTIONS,
-  DOCUMENT_STATUS_LABELS,
-  DOCUMENT_STATUS_OPTIONS,
-  ROUTE_LABELS,
-} from './data';
+import AddProgrammeForm from './AddProgrammeForm';
+import PlanToolbar from './PlanToolbar';
+import ProgrammeCard from './ProgrammeCard';
+import { APPLICATION_PLAN_COPY, ROUTE_LABELS } from './data';
+import type { ProgrammeDraftValues } from './types';
 import styles from './styles.module.scss';
-
-interface ProgrammeDraftValues {
-  name: string;
-  university: string;
-  url: string;
-  route: ApplicationRoute;
-}
-
-interface DateDraftValues {
-  date: string;
-  label: string;
-}
-
-interface DocumentDraftValues {
-  label: string;
-  status: DocumentStatus;
-}
-
-const INITIAL_PROGRAMME_VALUES: ProgrammeDraftValues = {
-  name: '',
-  university: '',
-  url: '',
-  route: 'direct',
-};
-
-const PROGRAMME_VALIDATE = {
-  name: (value: string) => (value.trim() ? null : APPLICATION_PLAN_COPY.form.nameError),
-  university: (value: string) => (value.trim() ? null : APPLICATION_PLAN_COPY.form.universityError),
-  url: (value: string) => (isValidProgrammeUrl(value) ? null : APPLICATION_PLAN_COPY.form.urlError),
-};
-
-const DATE_VALIDATE = {
-  date: (value: string) => (isValidIsoDate(value) ? null : APPLICATION_PLAN_COPY.dates.dateError),
-  label: (value: string) => (value.trim() ? null : APPLICATION_PLAN_COPY.dates.labelError),
-};
-
-const DOCUMENT_VALIDATE = {
-  label: (value: string) => (value.trim() ? null : APPLICATION_PLAN_COPY.documents.itemError),
-};
-
-function focusFieldById(id: string): void {
-  requestAnimationFrame(() => {
-    const element = document.getElementById(id);
-    element?.focus({ preventScroll: true });
-    element?.scrollIntoView({ block: 'nearest' });
-  });
-}
-
-function downloadBrowserFile(filename: string, content: string, mimeType: string): void {
-  const blob = new Blob([content], { type: mimeType });
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = objectUrl;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-}
-
-interface RouteSelectorProps {
-  namePrefix: string;
-  value: ApplicationRoute;
-  onChange: (next: ApplicationRoute) => void;
-}
-
-function RouteSelector({ namePrefix, value, onChange }: RouteSelectorProps) {
-  return (
-    <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>{APPLICATION_PLAN_COPY.form.routeLegend}</legend>
-      <p className={styles.fieldHint}>{APPLICATION_PLAN_COPY.form.routeHint}</p>
-      <div className={styles.routeList}>
-        {APPLICATION_ROUTE_OPTIONS.map((option) => {
-          const inputId = `${namePrefix}-route-${option.value}`;
-          const selected = value === option.value;
-          return (
-            <div key={option.value} className={styles.routeRow} data-selected={selected || undefined}>
-              <label htmlFor={inputId} className={styles.routeLabel}>
-                <input
-                  id={inputId}
-                  type="radio"
-                  name={`${namePrefix}-route`}
-                  value={option.value}
-                  checked={selected}
-                  onChange={() => onChange(option.value)}
-                  className={styles.radioInput}
-                />
-                <span>{option.label}</span>
-              </label>
-              <Link to={option.guideHref} className={styles.routeGuideLink}>
-                {option.guideLabel}
-              </Link>
-            </div>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
-interface ProgrammeCardProps {
-  programme: PlannedProgramme;
-  programmes: PlannedProgramme[];
-  order: number;
-  referenceDate: string | null;
-  removalBasis?: PlannedProgramme;
-  onToggleRemoval: (programme: PlannedProgramme, open: boolean) => void;
-  onUpdateDetails: (id: string, details: ProgrammeDraftValues, basis: PlannedProgramme[]) => void;
-  onRemoveProgramme: (basis: PlannedProgramme) => void;
-  onAddDate: (programmeId: string, entry: PlanDateEntry) => void;
-  onRemoveDate: (programmeId: string, dateId: string) => void;
-  onAddDocument: (programmeId: string, item: PlanDocumentItem) => void;
-  onSetDocumentStatus: (programmeId: string, docId: string, status: DocumentStatus) => void;
-  onRemoveDocument: (programmeId: string, docId: string) => void;
-}
-
-function ProgrammeCard({
-  programme,
-  programmes,
-  order,
-  referenceDate,
-  removalBasis,
-  onToggleRemoval,
-  onUpdateDetails,
-  onRemoveProgramme,
-  onAddDate,
-  onRemoveDate,
-  onAddDocument,
-  onSetDocumentStatus,
-  onRemoveDocument,
-}: ProgrammeCardProps) {
-  const baseId = useId();
-  const [editBasis, setEditBasis] = useState<PlannedProgramme[] | null>(null);
-  const editing = editBasis !== null;
-  const removeButtonRef = useRef<HTMLButtonElement>(null);
-  const cancelRemoveRef = useRef<HTMLButtonElement>(null);
-  const restoreRemoveFocus = useRef(false);
-  const removeCommittedId = useRef<string | null>(null);
-  const confirmingRemove = removalBasis !== undefined;
-
-  // Focus moves to "Cancel" when the removal prompt opens so a second Enter cannot delete
-  // accidentally, and returns to this card's Remove button when closed without removing.
-  useEffect(() => {
-    if (confirmingRemove) {
-      const button = cancelRemoveRef.current;
-      button?.focus({ preventScroll: true });
-      button?.scrollIntoView({ block: 'nearest' });
-    } else if (restoreRemoveFocus.current) {
-      restoreRemoveFocus.current = false;
-      const button = removeButtonRef.current;
-      button?.focus({ preventScroll: true });
-      button?.scrollIntoView({ block: 'nearest' });
-    }
-  }, [confirmingRemove]);
-
-  const editForm = useForm<ProgrammeDraftValues>({
-    mode: 'controlled',
-    initialValues: {
-      name: programme.name,
-      university: programme.university,
-      url: programme.url,
-      route: programme.route,
-    },
-    validate: PROGRAMME_VALIDATE,
-  });
-
-  const dateForm = useForm<DateDraftValues>({
-    mode: 'controlled',
-    initialValues: { date: '', label: '' },
-    validate: DATE_VALIDATE,
-  });
-
-  const documentForm = useForm<DocumentDraftValues>({
-    mode: 'controlled',
-    initialValues: { label: '', status: 'missing' },
-    validate: DOCUMENT_VALIDATE,
-  });
-
-  const orderedDates = sortDateEntries(programme.dates);
-  const upcoming = nextUpcomingDate(programme, referenceDate);
-  const readyCount = programme.documents.filter((doc) => doc.status === 'ready').length;
-  const missingCount = programme.documents.length - readyCount;
-  const programmeUrl = getProgrammeUrl(programme.url);
-
-  const startEditing = () => {
-    editForm.setValues({
-      name: programme.name,
-      university: programme.university,
-      url: programme.url,
-      route: programme.route,
-    });
-    editForm.clearErrors();
-    setEditBasis(programmes);
-    focusFieldById(openEditNameId);
-  };
-
-  const openEditNameId = `${baseId}-edit-name`;
-  const openEditUnivId = `${baseId}-edit-university`;
-  const openEditUrlId = `${baseId}-edit-url`;
-  const dateInputId = `${baseId}-date-value`;
-  const dateLabelId = `${baseId}-date-label`;
-  const docLabelId = `${baseId}-doc-label`;
-  const headingId = `${baseId}-programme-heading`;
-  const editButtonId = `${baseId}-edit-button`;
-  const removeButtonId = `${baseId}-remove-button`;
-  const removePromptId = `${baseId}-remove-prompt`;
-  const cancelRemoveButtonId = `${baseId}-remove-cancel`;
-
-  const closeEditor = () => {
-    setEditBasis(null);
-    focusFieldById(editButtonId);
-  };
-
-  const openRemoveConfirm = () => {
-    removeCommittedId.current = null;
-    onToggleRemoval(programme, true);
-  };
-
-  const closeRemoveConfirm = () => {
-    restoreRemoveFocus.current = true;
-    onToggleRemoval(programme, false);
-  };
-
-  const confirmRemoveProgramme = () => {
-    if (!removalBasis || removeCommittedId.current === programme.id) return;
-    removeCommittedId.current = programme.id;
-    restoreRemoveFocus.current = false;
-    onRemoveProgramme(removalBasis);
-  };
-
-  return (
-    <li className={styles.programmeItem}>
-      <article aria-labelledby={headingId} className={styles.programmeCard} data-testid="programme-card">
-        <div className={styles.cardHeader}>
-          <div className={styles.cardTitleGroup}>
-            <div className={styles.cardTitleRow}>
-              <span className={styles.orderBadge} aria-hidden="true">
-                {order}
-              </span>
-              <h3 id={headingId} className={styles.programmeName} data-testid="programme-card-name">
-                {programme.name}
-              </h3>
-            </div>
-            <p className={styles.universityName}>{programme.university}</p>
-          </div>
-
-          {upcoming ? (
-            <span className={styles.nextDatePill} data-tone="upcoming" data-testid="programme-next-date">
-              {APPLICATION_PLAN_COPY.plan.nextDateBadge(upcoming.date, upcoming.label)}
-            </span>
-          ) : orderedDates.length > 0 ? (
-            <span className={styles.nextDatePill} data-tone="past" data-testid="programme-next-date">
-              {APPLICATION_PLAN_COPY.plan.pastDatesBadge}
-            </span>
-          ) : (
-            <span className={styles.nextDatePill} data-tone="empty" data-testid="programme-next-date">
-              {APPLICATION_PLAN_COPY.plan.noDatesBadge}
-            </span>
-          )}
-        </div>
-
-        <div className={styles.cardMeta}>
-          <p className={styles.metaRow}>
-            <span className={styles.metaLabel}>{APPLICATION_PLAN_COPY.plan.routePrefix}</span>
-            <span className={styles.metaValue}>{ROUTE_LABELS[programme.route]}</span>
-            <Link to={APPLICATION_PLAN_COPY.guidance.applyingLinkHref} className={styles.inlineGuideLink}>
-              {APPLICATION_PLAN_COPY.guidance.applyingLinkLabel}
-            </Link>
-          </p>
-
-          {programmeUrl ? (
-            <p className={styles.metaRow}>
-              <a href={programmeUrl} target="_blank" rel="noopener" className={styles.externalLink}>
-                {APPLICATION_PLAN_COPY.plan.openProgrammePage}
-              </a>
-              <span className={styles.printUrl}>{programme.url.trim()}</span>
-            </p>
-          ) : null}
-        </div>
-
-        {editing ? (
-          <form
-            className={styles.editBox}
-            noValidate
-            onSubmit={(event) =>
-              editForm.onSubmit(
-                (values) => {
-                  onUpdateDetails(programme.id, {
-                    name: values.name.trim(),
-                    university: values.university.trim(),
-                    url: values.url.trim(),
-                    route: values.route,
-                  }, editBasis);
-                  closeEditor();
-                },
-                (errors) => {
-                  if (errors.name) focusFieldById(openEditNameId);
-                  else if (errors.university) focusFieldById(openEditUnivId);
-                  else if (errors.url) focusFieldById(openEditUrlId);
-                },
-              )(event)
-            }
-          >
-            <h4 className={styles.subSectionTitle}>{APPLICATION_PLAN_COPY.form.editHeading}</h4>
-            <TextInput
-              id={openEditNameId}
-              maxLength={PLAN_INPUT_LENGTHS.name}
-              label={APPLICATION_PLAN_COPY.form.nameLabel}
-              placeholder={APPLICATION_PLAN_COPY.form.namePlaceholder}
-              {...editForm.getInputProps('name')}
-            />
-            <TextInput
-              id={openEditUnivId}
-              maxLength={PLAN_INPUT_LENGTHS.university}
-              label={APPLICATION_PLAN_COPY.form.universityLabel}
-              placeholder={APPLICATION_PLAN_COPY.form.universityPlaceholder}
-              {...editForm.getInputProps('university')}
-            />
-            <TextInput
-              id={openEditUrlId}
-              maxLength={PLAN_INPUT_LENGTHS.url}
-              inputMode="url"
-              label={APPLICATION_PLAN_COPY.form.urlLabel}
-              placeholder={APPLICATION_PLAN_COPY.form.urlPlaceholder}
-              {...editForm.getInputProps('url')}
-            />
-            <RouteSelector
-              namePrefix={`${baseId}-edit`}
-              value={editForm.values.route}
-              onChange={(route) => editForm.setFieldValue('route', route)}
-            />
-            <div className={styles.editActions}>
-              <Button type="submit" variant="navy" size="md">
-                {APPLICATION_PLAN_COPY.form.saveEditLabel}
-              </Button>
-              <Button type="button" variant="outline" size="md" onClick={closeEditor}>
-                {APPLICATION_PLAN_COPY.form.cancelEditLabel}
-              </Button>
-            </div>
-          </form>
-        ) : null}
-
-        <div className={styles.subSection}>
-          <div className={styles.subSectionHead}>
-            <h4 className={styles.subSectionTitle}>{APPLICATION_PLAN_COPY.dates.heading}</h4>
-          </div>
-
-          {orderedDates.length > 0 ? (
-            <ul className={styles.entryList}>
-              {orderedDates.map((entry) => (
-                <li key={entry.id} className={styles.entryRow}>
-                  <div className={styles.dateInfo}>
-                    <span className={styles.dateCode}>{entry.date}</span>
-                    <span className={styles.dateText}>{entry.label}</span>
-                  </div>
-                  <div className={styles.entryControls}>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="nav"
-                      className={styles.compactButton}
-                      aria-label={APPLICATION_PLAN_COPY.dates.removeAria(entry.date, entry.label, programme.name)}
-                      onClick={() => {
-                        onRemoveDate(programme.id, entry.id);
-                        focusFieldById(dateInputId);
-                      }}
-                    >
-                      {APPLICATION_PLAN_COPY.dates.removeButton}
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.subEmpty}>{APPLICATION_PLAN_COPY.dates.empty}</p>
-          )}
-
-          <form
-            className={styles.inlineForm}
-            noValidate
-            onSubmit={(event) =>
-              dateForm.onSubmit(
-                (values) => {
-                  onAddDate(programme.id, {
-                    id: createItemId('date'),
-                    date: values.date.trim(),
-                    label: values.label.trim(),
-                  });
-                  dateForm.reset();
-                  focusFieldById(dateInputId);
-                },
-                (errors) => {
-                  if (errors.date) focusFieldById(dateInputId);
-                  else if (errors.label) focusFieldById(dateLabelId);
-                },
-              )(event)
-            }
-          >
-            <TextInput
-              id={dateInputId}
-              label={APPLICATION_PLAN_COPY.dates.dateLabel}
-              placeholder={APPLICATION_PLAN_COPY.dates.datePlaceholder}
-              {...dateForm.getInputProps('date')}
-            />
-            <TextInput
-              id={dateLabelId}
-              maxLength={PLAN_INPUT_LENGTHS.dateLabel}
-              label={APPLICATION_PLAN_COPY.dates.labelFieldLabel}
-              placeholder={APPLICATION_PLAN_COPY.dates.labelPlaceholder}
-              {...dateForm.getInputProps('label')}
-            />
-            <div className={styles.inlineFormFull}>
-              <Button type="submit" variant="navy" size="md">
-                {APPLICATION_PLAN_COPY.dates.addButton}
-              </Button>
-            </div>
-          </form>
-        </div>
-
-        <div className={styles.subSection}>
-          <div className={styles.subSectionHead}>
-            <h4 className={styles.subSectionTitle}>{APPLICATION_PLAN_COPY.documents.heading}</h4>
-            {programme.documents.length > 0 ? (
-              <span className={styles.docSummary}>
-                {APPLICATION_PLAN_COPY.documents.summary(readyCount, missingCount)}
-              </span>
-            ) : null}
-          </div>
-
-          {programme.documents.length > 0 ? (
-            <ul className={styles.entryList}>
-              {programme.documents.map((item) => (
-                <li key={item.id} className={styles.entryRow}>
-                  <div className={styles.docInfo}>
-                    <span className={styles.docLabel}>{item.label}</span>
-                    <span className={styles.docStatusBadge} data-status={item.status}>
-                      {DOCUMENT_STATUS_LABELS[item.status]}
-                    </span>
-                  </div>
-                  <div className={styles.entryControls}>
-                    <div
-                      role="group"
-                      aria-label={APPLICATION_PLAN_COPY.documents.statusGroupAria(item.label, programme.name)}
-                      className={styles.statusToggleGroup}
-                    >
-                      {DOCUMENT_STATUS_OPTIONS.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          aria-pressed={item.status === option.value}
-                          className={styles.statusToggle}
-                          onClick={() => onSetDocumentStatus(programme.id, item.id, option.value)}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="nav"
-                      className={styles.compactButton}
-                      aria-label={APPLICATION_PLAN_COPY.documents.removeAria(item.label, programme.name)}
-                      onClick={() => {
-                        onRemoveDocument(programme.id, item.id);
-                        focusFieldById(docLabelId);
-                      }}
-                    >
-                      {APPLICATION_PLAN_COPY.documents.removeButton}
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.subEmpty}>{APPLICATION_PLAN_COPY.documents.empty}</p>
-          )}
-
-          <form
-            className={styles.inlineForm}
-            noValidate
-            onSubmit={(event) =>
-              documentForm.onSubmit(
-                (values) => {
-                  onAddDocument(programme.id, {
-                    id: createItemId('doc'),
-                    label: values.label.trim(),
-                    status: values.status,
-                  });
-                  documentForm.reset();
-                  focusFieldById(docLabelId);
-                },
-                () => focusFieldById(docLabelId),
-              )(event)
-            }
-          >
-            <div className={styles.inlineFormFull}>
-              <TextInput
-                id={docLabelId}
-                maxLength={PLAN_INPUT_LENGTHS.document}
-                label={APPLICATION_PLAN_COPY.documents.itemLabel}
-                placeholder={APPLICATION_PLAN_COPY.documents.itemPlaceholder}
-                {...documentForm.getInputProps('label')}
-              />
-            </div>
-            <fieldset className={`${styles.fieldset} ${styles.inlineFormFull}`}>
-              <legend className={styles.legend}>{APPLICATION_PLAN_COPY.documents.initialStatusLegend}</legend>
-              <div className={styles.docStatusRadios}>
-                {DOCUMENT_STATUS_OPTIONS.map((option) => {
-                  const statusInputId = `${baseId}-doc-init-${option.value}`;
-                  const selected = documentForm.values.status === option.value;
-                  return (
-                    <label
-                      key={option.value}
-                      htmlFor={statusInputId}
-                      className={styles.docRadioLabel}
-                      data-selected={selected || undefined}
-                    >
-                      <input
-                        id={statusInputId}
-                        type="radio"
-                        name={`${baseId}-doc-init-status`}
-                        value={option.value}
-                        checked={selected}
-                        onChange={() => documentForm.setFieldValue('status', option.value)}
-                        className={styles.radioInput}
-                      />
-                      <span>{option.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-            <div className={styles.inlineFormFull}>
-              <Button type="submit" variant="navy" size="md">
-                {APPLICATION_PLAN_COPY.documents.addButton}
-              </Button>
-            </div>
-          </form>
-        </div>
-
-        <div className={styles.cardActions}>
-          {!editing ? (
-            <Button
-              id={editButtonId}
-              type="button"
-              variant="outline"
-              size="nav"
-              className={styles.compactButton}
-              aria-label={APPLICATION_PLAN_COPY.plan.editProgrammeAria(programme.name, programme.university)}
-              onClick={startEditing}
-            >
-              {APPLICATION_PLAN_COPY.plan.editProgramme}
-            </Button>
-          ) : null}
-          {confirmingRemove ? (
-            <div
-              role="group"
-              aria-labelledby={removePromptId}
-              className={styles.confirmRemove}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  closeRemoveConfirm();
-                }
-              }}
-            >
-              <p id={removePromptId} className={styles.confirmRemovePrompt}>
-                {APPLICATION_PLAN_COPY.plan.removeConfirmPrompt(
-                  programme.name,
-                  programme.university,
-                  programme.dates.length,
-                  programme.documents.length,
-                )}
-              </p>
-              <div className={styles.confirmRemoveActions}>
-                <Button
-                  id={cancelRemoveButtonId}
-                  ref={cancelRemoveRef}
-                  type="button"
-                  variant="outline"
-                  size="nav"
-                  className={styles.compactButton}
-                  onClick={closeRemoveConfirm}
-                >
-                  {APPLICATION_PLAN_COPY.plan.removeConfirmCancel}
-                </Button>
-                <Button
-                  type="button"
-                  variant="navy"
-                  size="nav"
-                  className={styles.compactButton}
-                  onClick={confirmRemoveProgramme}
-                >
-                  {APPLICATION_PLAN_COPY.plan.removeConfirmYes}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <Button
-              id={removeButtonId}
-              ref={removeButtonRef}
-              type="button"
-              variant="ring"
-              size="nav"
-              className={styles.compactButton}
-              aria-label={APPLICATION_PLAN_COPY.plan.removeProgrammeAria(programme.name, programme.university)}
-              onClick={openRemoveConfirm}
-            >
-              {APPLICATION_PLAN_COPY.plan.removeProgramme}
-            </Button>
-          )}
-        </div>
-      </article>
-    </li>
-  );
-}
 
 export default function ApplicationPlan() {
   useSettleHashScroll();
@@ -666,28 +39,16 @@ export default function ApplicationPlan() {
   const [today, setToday] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState('');
   const [removalBases, setRemovalBases] = useState(new Map<string, PlannedProgramme>());
-  const [clearBasis, setClearBasis] = useState<PlannedProgramme[] | null>(null);
-  const confirmingClear = clearBasis !== null;
-  const clearButtonRef = useRef<HTMLButtonElement>(null);
-  const confirmClearRef = useRef<HTMLButtonElement>(null);
-  const restoreClearFocus = useRef(false);
-  const clearPromptId = useId();
+  const [addFormKey, setAddFormKey] = useState(0);
 
-  // Focus moves to "Yes, clear" when the question opens and back to the first button when it closes.
-  useEffect(() => {
-    if (confirmingClear) {
-      confirmClearRef.current?.focus();
-    } else if (restoreClearFocus.current) {
-      restoreClearFocus.current = false;
-      clearButtonRef.current?.focus();
-    }
-  }, [confirmingClear]);
-
-  const addForm = useForm<ProgrammeDraftValues>({
-    mode: 'controlled',
-    initialValues: INITIAL_PROGRAMME_VALUES,
-    validate: PROGRAMME_VALIDATE,
-  });
+  const {
+    basis: clearBasis,
+    open: confirmingClear,
+    triggerRef: clearButtonRef,
+    cancelRef: cancelClearRef,
+    openConfirm: openClearConfirm,
+    closeConfirm: closeClearConfirm,
+  } = useInlineConfirm<PlannedProgramme[]>();
 
   useEffect(() => {
     let clockTimer: number | undefined;
@@ -737,8 +98,6 @@ export default function ApplicationPlan() {
       documents: [],
     };
     commitProgrammes([...programmes, created], APPLICATION_PLAN_COPY.statusMessages.programmeAdded(created.name));
-    addForm.reset();
-    focusFieldById('plan-programme-name');
   };
 
   const handleUpdateDetails = (id: string, details: ProgrammeDraftValues, basis: PlannedProgramme[]) => {
@@ -809,11 +168,6 @@ export default function ApplicationPlan() {
     commitProgrammes(next);
   };
 
-  const closeClearConfirm = () => {
-    restoreClearFocus.current = true;
-    setClearBasis(null);
-  };
-
   const handleClearEntries = async () => {
     if (!clearBasis) return;
     closeClearConfirm();
@@ -823,7 +177,7 @@ export default function ApplicationPlan() {
       setStatusMessage('');
       return;
     }
-    addForm.reset();
+    setAddFormKey((key) => key + 1);
     setStatusMessage(result === 'saved'
       ? APPLICATION_PLAN_COPY.statusMessages.cleared
       : APPLICATION_PLAN_COPY.statusMessages.clearFailed);
@@ -859,7 +213,8 @@ export default function ApplicationPlan() {
       formatDatePair: APPLICATION_PLAN_COPY.exports.formatDatePair,
     });
     // The byte order mark makes Excel read umlauts and the euro sign as UTF-8.
-    downloadBrowserFile(APPLICATION_PLAN_COPY.toolbar.csvFilename, `\uFEFF${csv}`, 'text/csv;charset=utf-8');
+    const byteOrderMark = String.fromCharCode(0xfeff);
+    downloadBrowserFile(APPLICATION_PLAN_COPY.toolbar.csvFilename, `${byteOrderMark}${csv}`, 'text/csv;charset=utf-8');
     setStatusMessage(APPLICATION_PLAN_COPY.statusMessages.csvDownloaded);
   };
 
@@ -910,143 +265,29 @@ export default function ApplicationPlan() {
             </div>
           </details>
 
-          <div className={styles.toolbar}>
-            <div className={styles.toolbarTop}>
-              <div className={styles.storageNotes}>
-                <p className={styles.storageNote}>{APPLICATION_PLAN_COPY.toolbar.storageNote}</p>
-                {failed ? (
-                  <p role="alert" className={styles.storageWarning}>
-                    {APPLICATION_PLAN_COPY.toolbar.storageFailedNote}
-                  </p>
-                ) : null}
-                {discarded && !failed ? (
-                  <p role="status" className={styles.storageNote}>
-                    {APPLICATION_PLAN_COPY.toolbar.storageDiscardedNote}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className={styles.toolbarActions}>
-                <Button type="button" variant="navy" size="md" onClick={handleDownloadIcs}>
-                  {APPLICATION_PLAN_COPY.toolbar.downloadIcs}
-                </Button>
-                <Button type="button" variant="outline" size="md" onClick={handleDownloadCsv}>
-                  {APPLICATION_PLAN_COPY.toolbar.downloadCsv}
-                </Button>
-                <Button type="button" variant="outline" size="md" onClick={handlePrint}>
-                  {APPLICATION_PLAN_COPY.toolbar.printPlan}
-                </Button>
-                {confirmingClear ? (
-                  <div
-                    role="group"
-                    aria-labelledby={clearPromptId}
-                    className={styles.confirmClear}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') closeClearConfirm();
-                    }}
-                  >
-                    <span id={clearPromptId} className={styles.confirmPrompt}>
-                      {APPLICATION_PLAN_COPY.toolbar.clearConfirmPrompt}
-                    </span>
-                    <Button
-                      ref={confirmClearRef}
-                      type="button"
-                      variant="navy"
-                      size="md"
-                      onClick={handleClearEntries}
-                    >
-                      {APPLICATION_PLAN_COPY.toolbar.clearConfirmYes}
-                    </Button>
-                    <Button type="button" variant="outline" size="md" onClick={closeClearConfirm}>
-                      {APPLICATION_PLAN_COPY.toolbar.clearConfirmCancel}
-                    </Button>
-                  </div>
-                ) : (
-                  <Button
-                    ref={clearButtonRef}
-                    type="button"
-                    variant="ring"
-                    size="md"
-                    onClick={() => setClearBasis(programmes)}
-                  >
-                    {APPLICATION_PLAN_COPY.toolbar.clearEntries}
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            <p role="status" aria-live="polite" className={styles.liveStatus}>
-              {conflict ? '' : statusMessage}
-            </p>
-            {conflict && (
-              <DraftConflict
-                onUseSaved={() => {
-                  setStatusMessage('');
-                  acceptSaved();
-                }}
-                onKeepMine={keepMine}
-              />
-            )}
-          </div>
+          <PlanToolbar
+            failed={failed}
+            discarded={discarded}
+            conflict={conflict}
+            statusMessage={statusMessage}
+            confirmingClear={confirmingClear}
+            clearButtonRef={clearButtonRef}
+            cancelClearRef={cancelClearRef}
+            onDownloadIcs={handleDownloadIcs}
+            onDownloadCsv={handleDownloadCsv}
+            onPrint={handlePrint}
+            onOpenClear={() => openClearConfirm(programmes)}
+            onConfirmClear={handleClearEntries}
+            onCancelClear={() => closeClearConfirm()}
+            onUseSaved={() => {
+              setStatusMessage('');
+              acceptSaved();
+            }}
+            onKeepMine={keepMine}
+          />
 
           <div className={styles.workbench}>
-            <div className={styles.formPaper}>
-              <div className={styles.paperHead}>
-                <p className={styles.germanBanner}>
-                  <span lang="de" className={styles.germanWord}>
-                    {APPLICATION_PLAN_COPY.germanTerm}
-                  </span>
-                  <span className={styles.germanMeaning}>{APPLICATION_PLAN_COPY.germanMeaning}</span>
-                </p>
-                <h2 className={styles.sectionHeading}>{APPLICATION_PLAN_COPY.form.heading}</h2>
-                <p className={styles.paperSub}>{APPLICATION_PLAN_COPY.form.subtitle}</p>
-              </div>
-
-              <form
-                className={styles.programmeForm}
-                noValidate
-                onSubmit={(event) =>
-                  addForm.onSubmit(handleAddProgramme, (errors) => {
-                    if (errors.name) focusFieldById('plan-programme-name');
-                    else if (errors.university) focusFieldById('plan-university');
-                    else if (errors.url) focusFieldById('plan-programme-url');
-                  })(event)
-                }
-              >
-                <TextInput
-                  id="plan-programme-name"
-                  maxLength={PLAN_INPUT_LENGTHS.name}
-                  label={APPLICATION_PLAN_COPY.form.nameLabel}
-                  placeholder={APPLICATION_PLAN_COPY.form.namePlaceholder}
-                  {...addForm.getInputProps('name')}
-                />
-                <TextInput
-                  id="plan-university"
-                  maxLength={PLAN_INPUT_LENGTHS.university}
-                  label={APPLICATION_PLAN_COPY.form.universityLabel}
-                  placeholder={APPLICATION_PLAN_COPY.form.universityPlaceholder}
-                  {...addForm.getInputProps('university')}
-                />
-                <TextInput
-                  id="plan-programme-url"
-                  maxLength={PLAN_INPUT_LENGTHS.url}
-                  inputMode="url"
-                  label={APPLICATION_PLAN_COPY.form.urlLabel}
-                  placeholder={APPLICATION_PLAN_COPY.form.urlPlaceholder}
-                  {...addForm.getInputProps('url')}
-                />
-
-                <RouteSelector
-                  namePrefix="plan-new"
-                  value={addForm.values.route}
-                  onChange={(route) => addForm.setFieldValue('route', route)}
-                />
-
-                <Button type="submit" variant="navy" size="submit">
-                  {APPLICATION_PLAN_COPY.form.submitLabel}
-                </Button>
-              </form>
-            </div>
+            <AddProgrammeForm key={addFormKey} onAdd={handleAddProgramme} />
 
             <div className={styles.planColumn}>
               <div className={styles.planHead}>

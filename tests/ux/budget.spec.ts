@@ -184,7 +184,7 @@ test('persists entries in localStorage across reload, clears cleanly, and discar
   const clearButton = page.getByRole('button', { name: 'Clear my entries', exact: true });
   await clearButton.click();
   await expect(page.getByText('Clear all entries?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Yes, clear' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByText('Clear all entries?')).toBeHidden();
   await expect(clearButton).toBeFocused();

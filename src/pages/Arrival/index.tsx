@@ -1,10 +1,12 @@
 import { Button, Checkbox } from '@mantine/core';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import ContentContainer from '@/components/ContentContainer';
 import DraftConflict from '@/components/DraftConflict';
 import HomeSectionLink from '@/components/HomeSectionLink';
+import InlineConfirm from '@/components/InlineConfirm';
+import { useInlineConfirm } from '@/components/InlineConfirm/useInlineConfirm';
 import PageHeader from '@/components/PageHeader';
 import SourceNote from '@/components/SourceNote';
 import { SECTIONS, hashLink } from '@/utils/constants';
@@ -181,34 +183,18 @@ export default function Arrival() {
     change(toggleArrivalItem(ticked, id));
   };
 
-  const [clearBasis, setClearBasis] = useState<ArrivalItemId[] | null>(null);
-  const confirmingClear = clearBasis !== null;
-  const clearButtonRef = useRef<HTMLButtonElement>(null);
-  const confirmYesRef = useRef<HTMLButtonElement>(null);
-  const returnFocusToClear = useRef(false);
-
-  // Move focus into the question when it opens, and back to the Clear button when it closes.
-  useEffect(() => {
-    if (confirmingClear) {
-      confirmYesRef.current?.focus();
-    } else if (returnFocusToClear.current) {
-      returnFocusToClear.current = false;
-      clearButtonRef.current?.focus();
-    }
-  }, [confirmingClear]);
-
-  const handleClear = () => {
-    setClearBasis(ticked);
-  };
-
-  const handleCancelClear = () => {
-    returnFocusToClear.current = true;
-    setClearBasis(null);
-  };
+  const {
+    basis: clearBasis,
+    open: confirmingClear,
+    triggerRef: clearButtonRef,
+    cancelRef: cancelClearRef,
+    openConfirm: openClearConfirm,
+    closeConfirm: closeClearConfirm,
+  } = useInlineConfirm<ArrivalItemId[]>();
 
   const handleConfirmClear = async () => {
     if (!clearBasis) return;
-    handleCancelClear();
+    closeClearConfirm();
     const result = await clear(clearBasis);
     setClearedNotice(result === 'saved');
   };
@@ -305,40 +291,23 @@ export default function Arrival() {
                     size="md"
                     aria-expanded={confirmingClear}
                     aria-controls="arrival-clear-confirm"
-                    onClick={handleClear}
+                    onClick={() => openClearConfirm(ticked)}
                   >
                     {PROGRESS_COPY.clearAction}
                   </Button>
                 </div>
 
                 {confirmingClear ? (
-                  <div
+                  <InlineConfirm
                     id="arrival-clear-confirm"
-                    role="group"
-                    aria-labelledby="arrival-clear-question"
-                    className={styles.clearConfirm}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') handleCancelClear();
-                    }}
-                  >
-                    <p id="arrival-clear-question" className={styles.clearQuestion}>
-                      {PROGRESS_COPY.clearConfirmQuestion}
-                    </p>
-                    <div className={styles.clearConfirmActions}>
-                      <Button
-                        ref={confirmYesRef}
-                        type="button"
-                        variant="navy"
-                        size="md"
-                        onClick={handleConfirmClear}
-                      >
-                        {PROGRESS_COPY.clearConfirmYes}
-                      </Button>
-                      <Button type="button" variant="outline" size="md" onClick={handleCancelClear}>
-                        {PROGRESS_COPY.clearConfirmCancel}
-                      </Button>
-                    </div>
-                  </div>
+                    layout="stacked"
+                    prompt={PROGRESS_COPY.clearConfirmQuestion}
+                    confirmLabel={PROGRESS_COPY.clearConfirmYes}
+                    cancelLabel={PROGRESS_COPY.clearConfirmCancel}
+                    cancelRef={cancelClearRef}
+                    onConfirm={handleConfirmClear}
+                    onCancel={() => closeClearConfirm()}
+                  />
                 ) : null}
 
                 <p role="status" aria-live="polite" className={styles.clearStatus}>

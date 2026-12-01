@@ -1,0 +1,159 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.formGroup {
+  @include shared.form-group;
+}
+
+.groupHeader {
+  @include shared.group-header;
+}
+
+.groupTitle {
+  @include shared.group-title;
+}
+
+.groupLead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: t.$ink;
+  text-wrap: pretty;
+}
+
+.officialList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.officialCard {
+  background: t.$white;
+  border: 1.5px solid t.$line;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  &[data-selected] {
+    border-color: t.$navy;
+    background: t.$cream;
+  }
+}
+
+.officialCardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.officialMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.officialName {
+  font-weight: 700;
+  font-size: 16px;
+  color: t.$navy;
+}
+
+.officialAmount {
+  @include m.label-font(700, 16px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: t.$sand;
+  color: t.$navy;
+}
+
+.officialDetail {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: t.$ink;
+  text-wrap: pretty;
+}
+
+.extraCoursesField {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed t.$hairline;
+}
+
+.referenceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.referenceItem {
+  background: t.$note;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.referenceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  font-size: 15px;
+  color: t.$navy;
+}
+
+.referenceAmount {
+  @include m.label-font(700, 15px);
+  color: t.$ink-strong;
+}
+
+.referenceDetail {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: t.$ink;
+  text-wrap: pretty;
+}
+
+.feeToggleButton {
+  @include shared.toggle-pill;
+  flex: none;
+  min-width: 96px;
+}
+
+@media print {
+  .formGroup {
+    break-inside: avoid;
+  }
+
+  .groupHeader,
+  .groupTitle {
+    break-after: avoid;
+  }
+
+  .officialCard:not([data-selected]) {
+    display: none;
+  }
+
+  .feeToggleButton {
+    border-color: t.$navy;
+    background: t.$white;
+    color: t.$navy;
+  }
+}

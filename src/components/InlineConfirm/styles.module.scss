@@ -1,0 +1,55 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border: 1.5px solid t.$line;
+  border-radius: 10px;
+  background: t.$cream;
+  min-width: 0;
+  max-width: 100%;
+
+  &[data-layout='stacked'] {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  &[data-tone='dark'] {
+    border-color: t.$navy-line;
+    background: t.$navy-raised;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.prompt {
+  @include m.body-copy;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: t.$navy;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .root[data-tone='dark'] & {
+    color: t.$white;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  > * {
+    min-height: 44px;
+  }
+}

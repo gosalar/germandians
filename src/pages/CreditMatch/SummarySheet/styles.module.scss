@@ -1,0 +1,354 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+@use '../shared' as shared;
+
+.summaryPanel {
+  background: t.$receipt;
+  border-radius: 20px;
+  padding: clamp(18px, 2.6vw, 32px);
+  box-shadow:
+    inset 0 0 0 2px t.$navy,
+    0 24px 56px -32px rgba(16, 24, 46, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+
+  @include m.below(t.$bp-mobile) {
+    border-radius: 16px;
+    padding: 18px 16px;
+  }
+}
+
+.summaryHead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid t.$navy;
+}
+
+.panelTitle {
+  @include shared.panel-title;
+}
+
+.totalsLine {
+  margin: 0;
+  @include m.label-font(700, 16px);
+  color: t.$navy;
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border-inline-start: 4px solid t.$yellow;
+  background: t.$paper;
+  font-size: 15px;
+  line-height: 1.5;
+  color: t.$ink-strong;
+}
+
+.contextSummary {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid t.$hairline;
+  border-radius: 10px;
+  background: t.$white;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 20px;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.contextPair {
+  min-width: 0;
+
+  dt {
+    @include m.label-font(700, 13px);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: t.$slate;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: t.$navy;
+    overflow-wrap: anywhere;
+
+    a {
+      @include m.touch-area;
+      display: inline-block;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.summaryTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: t.$white;
+  border: 1.5px solid t.$navy;
+  min-width: 0;
+
+  th,
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid t.$hairline;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    background: t.$sand;
+    @include m.label-font(700, 16px);
+    color: t.$navy;
+    border-bottom: 1.5px solid t.$navy;
+    overflow-wrap: normal;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.areaCell {
+  font-weight: 700;
+  color: t.$navy;
+  width: 22%;
+}
+
+.numberCell {
+  @include m.label-font(700, 18px);
+  color: t.$navy;
+  width: 19%;
+}
+
+.coursesCell {
+  width: 40%;
+  font-size: 15px;
+  line-height: 1.45;
+  color: t.$ink-strong;
+}
+
+.mobileCellLabel {
+  display: none;
+}
+
+.summaryRow {
+  th,
+  td {
+    padding: 12px 14px;
+  }
+}
+
+@media screen {
+  @include m.below(t.$bp-mobile) {
+    .summaryTable,
+    .summaryTable tbody {
+      display: block;
+      border: 0;
+      background: transparent;
+    }
+
+    .summaryTable thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .summaryTable tbody {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .summaryRow {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      padding: 14px;
+      border: 1.5px solid t.$navy;
+      border-radius: 12px;
+      background: t.$white;
+
+      th,
+      td {
+        padding: 0;
+        border: 0;
+        width: auto;
+      }
+    }
+
+    .areaCell {
+      grid-column: 1 / -1;
+      font-size: 18px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid t.$line;
+    }
+
+    .coursesCell {
+      grid-column: 1 / -1;
+      padding-top: 6px;
+      border-top: 1px solid t.$line;
+    }
+
+    .mobileCellLabel {
+      display: block;
+      @include m.label-font(700, 13px);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: t.$slate;
+    }
+  }
+}
+
+.mappedCourseList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.mappedCourseItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mappedCourseLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.courseSharePill {
+  @include m.label-font(700, 14px);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: t.$sand;
+  color: t.$navy;
+}
+
+.moduleRefLine {
+  font-size: 14px;
+  color: t.$ink-soft;
+  overflow-wrap: anywhere;
+
+  a {
+    @include m.touch-area;
+    display: inline-block;
+    overflow-wrap: anywhere;
+  }
+}
+
+.unmappedNote {
+  @include m.label-font(600, 15px);
+  color: t.$slate;
+}
+
+.unmappedGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  @include m.from(t.$bp-mobile) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.unmappedCard {
+  background: t.$white;
+  border: 1.5px solid t.$hairline;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.unmappedHeading {
+  margin: 0;
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: 20px;
+  line-height: 1.15;
+  color: t.$navy;
+}
+
+.unmappedLead {
+  margin: 0;
+  font-size: 14px;
+  color: t.$slate;
+}
+
+.unmappedList {
+  margin: 4px 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: t.$ink-strong;
+  overflow-wrap: anywhere;
+}
+
+.unmappedCredits {
+  @include m.label-font(600, 14px);
+  color: t.$slate;
+}
+
+.emptyHint {
+  @include shared.empty-hint;
+}
+
+@media print {
+  .summaryPanel {
+    background: t.$white;
+    box-shadow: none;
+    border: 1.5px solid t.$black;
+    border-radius: 0;
+    padding: 16px;
+  }
+
+  .disclaimer {
+    background: t.$white;
+    border: 1px solid t.$black;
+    border-inline-start-width: 4px;
+    border-radius: 0;
+  }
+
+  .summaryTable {
+    border-color: t.$black;
+
+    thead th {
+      background: t.$white;
+      border-bottom-color: t.$black;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+  }
+
+  .unmappedCard {
+    border-color: t.$black;
+    border-radius: 0;
+    break-inside: avoid;
+  }
+}
