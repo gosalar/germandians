@@ -9,6 +9,7 @@
     "preview": "node scripts/serve.mjs",
     "lint": "eslint .",
     "typecheck": "react-router typegen && tsc -b",
+    "test:unit": "node --import ./tests/unit/support/register.mjs --test tests/unit/",
     "test:ux": "node tests/ux/build.mjs && playwright test --config playwright.ux.config.ts",
     "test:recheck": "playwright test --config playwright.recheck.config.ts",
     "check:bank": "node scripts/dmat/check-bank.ts",

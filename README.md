@@ -20,6 +20,7 @@ npm run lint
 npm run check:bank # validate the dMAT question bank
 npm run lint:copy  # check site copy against the writing rules
 npm run check:sources # compare official pages with the local snapshot
+npm run test:unit  # fast tests for shared pure logic
 ```
 
 `build/client/` contains ready-to-serve HTML for every page in the page registry, including `/dmat/` and `/dmat/practice/`. Configure your static host to serve directory indexes and to answer missing pages with `404.html` (a copy of the SPA fallback that the build writes). GitHub Pages and the preview server do both.
@@ -29,9 +30,12 @@ To preview the Pages subpath locally, build with `SITE_BASE_PATH=/germandians/`,
 ## Tests
 
 ```bash
+npm run test:unit     # Node's built-in runner over tests/unit/
 npm run test:ux       # includes the dMAT guide, practice flows, clock and browser storage
 npm run test:recheck  # viewport sweep of a build you are already serving
 ```
+
+`npm run test:unit` runs Node's built-in test runner (no extra dependency) over `tests/unit/`, whose tree mirrors `src/utils/` module for module. It covers the shared pure logic: grade conversion and its summary lines, the three-way draft merge, dMAT marking, session timing and stamps, and the requirements rules and question data. A small resolve hook (`tests/unit/support/register.mjs`) lets it import the app's `@/` alias. It runs in seconds and does not need a browser; the UX suite still covers behaviour in the rendered page.
 
 `npm run test:ux` builds two isolated production variants under `test-results/ux-builds/` and runs the Playwright suite in `tests/ux/` against them: 470 cases in 30 spec files. `playwright.ux.config.ts` chooses the specs for each variant. Locally the tests use your installed Chrome; CI uses Playwright's Chromium. No test sends a real enquiry.
 

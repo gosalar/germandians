@@ -23,6 +23,7 @@ npm ci
 npm run dev                  # http://localhost:5173
 npm run lint
 npm run check:bank           # validate the dMAT question bank
+npm run test:unit            # Node's built-in runner over tests/unit/
 npm run lint:copy            # check site copy against the writing rules
 npm run check:sources        # report official-source drift and unreachable URLs
 npm run check:sources -- --strict  # also return failure for either result
@@ -74,7 +75,7 @@ Mantine 9 is used with its own styles: not in unstyled mode, and not through a C
 
 - **Prerendering must stay clean.** Pages are rendered to HTML at build time and hydrated in the browser. Anything that reads `window`, `document`, `matchMedia`, storage or the clock runs after mount. Zero hydration warnings and zero console errors.
 - **React Compiler is on.** Don't add `useMemo`, `useCallback` or `memo` by hand.
-- **No new runtime dependencies** unless the task is impossible without one. Say why if you add one. Don't add a test framework; extend `tests/ux/`.
+- **No new runtime dependencies** unless the task is impossible without one. Say why if you add one. Don't add a third-party test framework: put pure logic in `tests/unit/` with Node's built-in runner, and extend `tests/ux/` for behaviour.
 - **External links** open in a new tab with `rel="noopener"`.
 - **Facts from outside organisations** (APS, dMAT, uni-assist, visas, tuition) come from the official source, are re-read when you change them, and are shown with a source link and a "last reviewed" date kept in data.
 - **Saved work stays in the browser.** dMAT sessions and history, the application plan, credit worksheet, budget, SOP outline, arrival ticks and word-deck progress store visitor entries in `localStorage`. Use each tool’s storage module. The word decks live on `/learn-german` and use `src/pages/LearnGerman/WordDeckStorage.ts`. `/german-words` is the glossary. The SOP planner also uses a per-tab `sessionStorage` ID, an IndexedDB hash journal with no note text and a temporary local recovery copy for conflicts. Document new saved data in the privacy note.
@@ -148,6 +149,7 @@ Three self-hosted brand fonts, used by role:
 | `npm run lint`, `npm run typecheck` | ESLint, route types, TypeScript | |
 | `npm run build` | Production build and prerender | Reads `config/.env.local` if present |
 | `npm run check:bank` | Generated dMAT bank, question checks and the four independent audits in `scripts/dmat/audit/` | Runs in CI before the build |
+| `npm run test:unit` | Shared pure logic: grade conversion and summary lines, the three-way draft merge, dMAT marking | Node's built-in runner over `tests/unit/`; no dependency, no browser |
 | `npm run test:ux` | Public routes, accessibility, responsive layouts, grade conversion, requirements, enquiry delivery, dMAT practice and saved student tools, including cross-tab conflicts | Builds `endpoint` and `email` under `test-results/ux-builds/`. The first pins fictitious Sheets endpoints and a WhatsApp number. The second exercises fallback settings. `playwright.ux.config.ts` selects the specs for each variant. |
 
 `npm run lint:copy` reports unapproved wording and exits with code 1. It checks `constants.ts`, `data.ts`/`data.tsx`, requirements topic modules and page `index.tsx` files. Additional rules cover dMAT code and data. Keep reviewed exceptions, with their reasons, in `scripts/lint-copy.allow.json`.
@@ -162,7 +164,7 @@ Three self-hosted brand fonts, used by role:
 - **Run the checks affected by the change.** Use focused existing specs for local work; run the full UX suite for changes spanning shared behaviour or when narrower coverage cannot address the risk. Broaden or repeat checks when new edits, failures or unresolved concerns justify it.
 - **New public pages join the shared checks through the registry.** Metadata, sitemap, accessibility, skip-link, console and viewport specs loop over `PUBLIC_PAGES`; still assert a required page by its path where the task names it, since a list compared with itself proves little.
 - **Settings need configured and fallback coverage when their behaviour changes.** Use the pinned UX variants: `endpoint` for the configured state and `email` for the defaults. Tests must continue to intercept every enquiry request.
-- A unit-test runner and Storybook are deferred until a feature needs them.
+- **Add pure logic to `tests/unit/`.** A test's path mirrors its module under `src/utils/`, module for module: `tests/unit/utils/dmat/session.test.ts` covers `src/utils/dmat/session.ts`. Cover the pure logic (conversion, merge, marking, session timing, requirements rules and their question data), not pages or browser-bound modules; those stay with the UX suite. `tests/unit/support/register.mjs` resolves the `@/` alias for Node, so the tests import application modules as written; there is no extra dependency. Storybook stays deferred until a feature needs it.
 
 ### Visual review and the retired reference approach
 
