@@ -167,9 +167,9 @@ test('renders accurate fee terms and privacy summary across both endpoint and em
     'href',
     '/#fees',
   );
-  await expect(feeSection.getByRole('link', { name: 'Read the FAQ on Home' })).toHaveAttribute(
+  await expect(feeSection.getByRole('link', { name: 'Read the full FAQ' })).toHaveAttribute(
     'href',
-    '/#faq',
+    '/faq',
   );
 
   const privacySection = main.getByRole('region', { name: SECTION_HEADINGS[4], exact: true });

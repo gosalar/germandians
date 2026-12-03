@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { SAMPLER_TASKS } from '../../src/utils/dmat/session';
 import type { EquationTask, FigureTask, LatinTask } from '../../src/utils/dmat/types';
 
 const storageKey = 'germandians:dmat-practice';
@@ -9,6 +10,14 @@ const historyKey = 'germandians:dmat-history';
 const readMock = (section: string, mock = 1): unknown => JSON.parse(readFileSync(
   new URL(`../../src/pages/DmatPractice/bank/${section}-mock${mock === 1 ? '' : `-${mock}`}.json`, import.meta.url), 'utf8',
 ));
+const readSampler = <T extends { id: string }>(section: keyof typeof SAMPLER_TASKS): T => {
+  const tasks = JSON.parse(readFileSync(new URL(
+    `../../src/pages/DmatPractice/bank/${section}-practice.json`, import.meta.url,
+  ), 'utf8')) as T[];
+  const task = tasks.find(({ id }) => id === SAMPLER_TASKS[section]);
+  if (!task) throw new Error(`Missing sampler task for ${section}`);
+  return task;
+};
 const equations = readMock('equations') as EquationTask[];
 const figures = readMock('figures') as FigureTask[];
 const latin = readMock('latin') as LatinTask[];
@@ -49,6 +58,7 @@ test('a full mock accepts keyboard answers and keeps the record on this device',
   }));
   await expect(page.getByRole('heading', { level: 1, name: 'dMAT practice' })).toBeVisible();
   await expectNoSidewaysScroll(page);
+  await page.getByRole('radio', { name: 'Full mock', exact: true }).check();
   await button(page, 'Start the full mock').press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Figure Sequences' })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toHaveCount(0);
@@ -142,9 +152,76 @@ test('untimed practice checks an answer and advances to a different task', async
   await expect(button(page, 'Check answer')).toBeVisible();
 });
 
+test('the sampler checks each Core question without a clock and keeps the three-question record', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(page.getByRole('radio', { name: 'Try 3 questions', exact: true })).toBeChecked();
+  await button(page, 'Start 3 questions').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Figure Sequences' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Question 1 of 3', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: /^Task \d+ of \d+$/ })).toHaveCount(0);
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await expect(button(page, 'Check answer')).toBeDisabled();
+  const figure = readSampler<FigureTask>('figures');
+  for (const [index, name] of ['Fifth matrix', 'Sixth matrix'].entries()) {
+    await selectByKeyboard(page.getByRole('radiogroup', { name }).getByRole('radio', {
+      name: `Option ${figure.answer[index] + 1}`, exact: true,
+    }));
+  }
+  await expectNoSidewaysScroll(page);
+  await button(page, 'Check answer').click();
+  await expect(page.getByRole('region', { name: 'Worked solution' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('region', { name: 'Unfinished practice' }).getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Worked solution' })).toBeVisible();
+  await button(page, 'Next question').click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Mathematical Equations' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Question 2 of 3', exact: true })).toHaveCount(1);
+  const equation = readSampler<EquationTask>('equations');
+  for (const [letter, value] of Object.entries(equation.solution)) {
+    await page.getByRole('textbox', { name: `${letter} =`, exact: true }).fill(String(value));
+  }
+  await button(page, 'Check answer').click();
+  await expect(page.getByRole('region', { name: 'Worked solution' })).toBeVisible();
+  await button(page, 'Next question').click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Latin Squares' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Question 3 of 3', exact: true })).toHaveCount(1);
+  const square = readSampler<LatinTask>('latin');
+  await selectByKeyboard(page.getByRole('radiogroup', { name: 'Which letter replaces the question mark?' })
+    .getByRole('radio', { name: square.answer, exact: true }));
+  await button(page, 'Check answer').click();
+  await expect(page.getByRole('region', { name: 'Worked solution' })).toBeVisible();
+  await button(page, 'See my practice record').click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice record' })).toBeFocused();
+  await expect(page.getByText('1 of 1', { exact: true })).toHaveCount(3);
+  await expectNoSidewaysScroll(page);
+  await button(page, 'Choose a full mock').click();
+  const choose = page.getByRole('dialog', { name: 'Choose a full mock?' });
+  await expect(choose).toHaveAccessibleDescription(
+    'This deletes your 3-question record from this browser. You then choose a mock and start it on the practice slip.',
+  );
+  await choose.getByRole('button', { name: 'Discard and choose a mock', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Full mock', exact: true })).toBeChecked();
+  await expect(button(page, 'Start the full mock')).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+});
+
+test('leaving the sampler goes straight to its record without the timed test warning', async ({ page }) => {
+  await button(page, 'Start 3 questions').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Figure Sequences' })).toBeFocused();
+  await button(page, 'Leave the sampler').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice record' })).toBeFocused();
+  await expect(page.getByText('Try 3 questions', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 of 1', { exact: true })).toHaveCount(3);
+});
+
 test('a test screen that fails to load offers Try again, which loads it', async ({ page }) => {
   let offline = true;
   await page.route('**/assets/Runner-*.js', (route) => offline ? route.abort() : route.fallback());
+  await page.getByRole('radio', { name: 'Full mock', exact: true }).check();
   await button(page, 'Start the full mock').click();
   await expect(page.getByRole('alert')).toHaveText('The tasks did not load. Check your connection and try again.');
   offline = false;
@@ -205,6 +282,7 @@ test('finishing a section records history, runs mistakes untimed with explanatio
   await page.getByRole('dialog').getByRole('button', { name: 'Discard and start another', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Past attempts' })).toBeVisible();
 
+  await page.getByRole('radio', { name: 'Full mock', exact: true }).check();
   await button(page, 'Start the full mock').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Figure Sequences' })).toBeVisible();
   const historyDuringNewMock = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), historyKey);
@@ -231,6 +309,7 @@ test('choosing Mock 2 loads Mock 2 tasks on demand without fetching Mock 1', asy
   page.on('request', (request) => assetUrls.push(request.url()));
 
   await expect(page.getByText('There are four full academic sections, one per mock. If you take a full mock, you will have seen its academic section.')).toBeVisible();
+  await page.getByRole('radio', { name: 'Full mock', exact: true }).check();
   await expect(page.getByRole('radio', { name: 'Mock 3', exact: true })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Mock 4', exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'Mock 2', exact: true }).check();

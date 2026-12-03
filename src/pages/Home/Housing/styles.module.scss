@@ -52,25 +52,15 @@
   &[data-tone='housing'] {
     background: t.$navy;
     color: t.$white;
-    --card-label: #{t.$mist-soft};
     --card-title: #{t.$yellow};
-    --card-bullet: #{t.$yellow};
   }
 
   &[data-tone='settling'] {
     background: t.$white;
     color: t.$ink-strong;
     box-shadow: inset 0 0 0 1.5px t.$navy;
-    --card-label: #{t.$ink-muted};
     --card-title: #{t.$navy};
-    --card-bullet: #{t.$red-bright};
   }
-}
-
-.when {
-  margin: 0;
-  @include m.label-font(700, 16px);
-  color: var(--card-label);
 }
 
 .cardTitle {
@@ -79,49 +69,11 @@
   text-wrap: balance;
 }
 
-.points {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-
-  > li {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    font-size: clamp(17px, 1.35vw, 19px);
-    line-height: 1.5;
-
-    @include m.below(t.$bp-mobile) {
-      font-size: 16px;
-      line-height: 1.45;
-    }
-  }
+.body {
+  @include m.body-copy;
 }
 
-.bullet {
-  @include m.square-bullet(14px, 3px, 6px);
-  background: var(--card-bullet);
-}
-
-// The limit sits inside the housing card, next to the offer it qualifies.
-.availability {
-  margin: 8px 0 0;
-  padding: 14px 18px;
-  border: 2px dashed t.$yellow;
-  border-radius: 12px;
-  font-size: 17px;
-  line-height: 1.5;
-  text-wrap: pretty;
-
-  @include m.below(t.$bp-mobile) {
-    padding: 12px 14px;
-    font-size: 16px;
-  }
-}
-
+// Outside costs, beside the housing offer they relate to.
 .costs {
   margin: 0;
   font-size: 16px;

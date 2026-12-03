@@ -6,23 +6,19 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-test('play all starts at one, pause resumes, and leaving the explorer pauses', async ({ page }) => {
+test('the example timeline starts collapsed and reopens at month one', async ({ page }) => {
+  const toggle = page.getByRole('button', { name: 'See an example month-by-month timeline' });
   const slider = page.getByRole('slider', { name: 'Journey month' });
-  await page.getByRole('button', { name: 'Month 5', exact: true }).click();
-  await page.getByRole('button', { name: 'Play all 7 months', exact: true }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(slider).toBeHidden();
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(slider).toHaveAttribute('aria-valuenow', '1');
-  await expect(slider).toHaveAttribute('aria-valuenow', '2', { timeout: 3000 });
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  const month = await slider.getAttribute('aria-valuenow');
-  await page.getByRole('button', { name: 'Resume', exact: true }).click();
-  await expect(slider).toHaveAttribute('aria-valuenow', month!);
-  await page.locator('footer').scrollIntoViewIfNeeded();
-  await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeAttached();
-  await slider.scrollIntoViewIfNeeded();
-  await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
-  await slider.focus();
-  await page.keyboard.press('End');
-  await page.getByRole('button', { name: 'Replay', exact: true }).click();
+  await page.getByRole('button', { name: 'Month 5', exact: true }).click();
+  await expect(slider).toHaveAttribute('aria-valuenow', '5');
+  await toggle.click();
+  await expect(slider).toBeHidden();
+  await toggle.click();
   await expect(slider).toHaveAttribute('aria-valuenow', '1');
 });
 
@@ -30,6 +26,7 @@ for (const width of [390, 1024]) {
   test(`month stepper and ${width === 390 ? 'phase' : 'month'} selection respect bounds at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const slider = page.getByRole('slider', { name: 'Journey month' });
+    await page.getByRole('button', { name: 'See an example month-by-month timeline' }).click();
     const previous = page.getByRole('button', { name: /^Previous(?: month)?$/ });
     const next = page.getByRole('button', { name: /^Next(?: month)?$/ });
     await expect(previous).toBeDisabled();

@@ -2,8 +2,8 @@ import { Badge, Button } from '@mantine/core';
 import { Link } from 'react-router';
 import flagPainting from '@/assets/images/flag-painting.jpg';
 import { usePageChromeActions } from '@/contexts/PageChrome/usePageChrome';
-import { FEE_POLICY, ROUTES, SECTIONS, TRACK_RECORD, hashLink, type IntakeStatus } from '@/utils/constants';
-import { INTAKE_READINESS, siteConfig } from '@/utils/siteConfig';
+import { FEE_POLICY, ROUTES, SECTIONS, hashLink, type IntakeStatus } from '@/utils/constants';
+import { siteConfig } from '@/utils/siteConfig';
 
 import { HERO_COPY } from './data';
 import styles from './styles.module.scss';
@@ -51,24 +51,21 @@ export default function Hero() {
           <p className={styles.lede}>{HERO_COPY.lede}</p>
           <a href={hashLink(SECTIONS.fees)} className={styles.feeBadge}>
             <span className={styles.feeAmount}>{FEE_POLICY.amount}</span>
-            <span className={styles.feeText}>{`${FEE_POLICY.timing}, ${FEE_POLICY.qualifier}`}</span>
+            <span className={styles.feeText}>{FEE_POLICY.timing}.</span>
           </a>
-          <p className={styles.summary}>{HERO_COPY.summary}</p>
           <div ref={heroCtaRef} className={styles.ctas}>
-            <Button component="a" href={hashLink(SECTIONS.contactForm)} variant="yellow" size="lg">
+            <Button component="a" href={hashLink(SECTIONS.contact)} variant="yellow" size="lg">
               {HERO_COPY.profileReview}
             </Button>
-            <Button component={Link} to={ROUTES.check} variant="ring" size="lg">
-              {HERO_COPY.gradeCheck}
+            <Button component={Link} to={ROUTES.tools} variant="ring" size="lg">
+              {HERO_COPY.tools}
             </Button>
           </div>
           <div className={styles.meta}>
             <div className={styles.intake}>
-              <span className={styles.intakeLabel}>{HERO_COPY.intakeLabel}</span>
+              <p className={styles.note}><strong className={styles.intakeLabel}>{HERO_COPY.intakeLabel}</strong>{' '}{HERO_COPY.intakeNote}</p>
               <IntakeStatusBadge />
             </div>
-            <p className={styles.note}>{INTAKE_READINESS}</p>
-            <p className={styles.note}>{TRACK_RECORD.sentence}</p>
           </div>
         </div>
         <Painting />

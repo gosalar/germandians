@@ -190,14 +190,15 @@
   display: flex;
   align-items: center;
   min-height: 56px;
-  border-bottom: 1px solid t.$line;
   text-decoration: none;
   @include m.navigation-font;
   font-size: 24px;
+}
 
-  &:nth-last-child(2) {
-    border-bottom: 0;
-  }
+// A rule separates each menu entry from the one before it, whatever the order of the entries, and
+// none sits above the closing button.
+.menu > * + :not(.menuCta) {
+  border-top: 1px solid t.$line;
 }
 
 // The group's links sit under its label, indented, with the same font as every other menu link.
@@ -205,14 +206,13 @@
   display: flex;
   flex-direction: column;
   padding-top: 12px;
-  border-bottom: 1px solid t.$line;
 
   .menuLink {
     padding-left: 18px;
+  }
 
-    &:last-child {
-      border-bottom: 0;
-    }
+  .menuLink + .menuLink {
+    border-top: 1px solid t.$line;
   }
 }
 
@@ -227,4 +227,107 @@
 
 .menuCta {
   margin-top: 12px;
+}
+
+.toolsNav {
+  position: relative;
+
+  &[data-mobile='true'] {
+    .toolsTrigger {
+      justify-content: space-between;
+    }
+
+    .toolsPanel {
+      position: static;
+      grid-template-columns: 1fr;
+      box-shadow: none;
+      margin-bottom: 12px;
+    }
+
+    .groupLink {
+      min-height: 44px;
+    }
+  }
+}
+
+.toolsTrigger {
+  display: flex;
+  align-items: center;
+}
+
+.toolsToggle {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  @include m.touch-area;
+
+  // `touch-area` only adds height; on a touch screen the narrow button also needs the width.
+  @media (pointer: coarse) {
+    min-width: 44px;
+  }
+
+  .toolsNav[data-mobile='true'] & {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  &:hover {
+    background: t.$khaki;
+  }
+}
+
+.toolsPanel {
+  @extend .groupPanel;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  width: max-content;
+  max-width: 100%;
+  padding: 12px;
+
+  .toolsNav[data-mobile='false'] & {
+    max-width: calc(100vw - 32px);
+  }
+
+  .toolsNav[data-mobile='true'] & {
+    width: 100%;
+  }
+
+  // The divider is a straight rule across the link's top edge: only the lower corners are rounded.
+  > a {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid t.$line;
+    border-radius: 0 0 8px 8px;
+  }
+
+  // The links are stacked without gaps, so an extended touch area would only overlap the next link:
+  // on a touch screen each link is itself 44px tall instead.
+  .groupLink {
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+  }
+}
+
+.toolsGroup {
+  ul {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+
+  .groupLink {
+    display: flex;
+    align-items: center;
+    padding: 8px 6px;
+  }
 }

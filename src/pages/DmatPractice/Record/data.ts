@@ -25,11 +25,18 @@ export const RECORD_COPY = {
   community: 'Ask about this in the community',
   similar: 'Practise more like this',
   another: 'Start another',
+  chooseFullMock: 'Choose a full mock',
   confirm: {
     title: 'Start another practice?',
     description: 'This deletes your current practice record from this browser.',
     cancel: 'Keep this record',
     accept: 'Discard and start another',
+  },
+  confirmFullMock: {
+    title: 'Choose a full mock?',
+    description: 'This deletes your 3-question record from this browser. You then choose a mock and start it on the practice slip.',
+    cancel: 'Keep this record',
+    accept: 'Discard and choose a mock',
   },
 } as const;
 

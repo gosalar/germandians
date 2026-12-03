@@ -84,6 +84,16 @@
   }
 }
 
+.sampler {
+  border-inline-start: 2px solid t.$navy;
+  padding-inline-start: 12px;
+
+  ol {
+    margin-block: 4px 0;
+    padding-inline-start: 22px;
+  }
+}
+
 .choice,
 .option,
 .reminder {

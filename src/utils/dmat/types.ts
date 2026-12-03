@@ -115,6 +115,8 @@ export interface MistakeSection {
 
 /** What the slip hands over. `mock` for Full mock and One section; `section` for One section and Practice; `passage` for academic practice; `tag` to practise one kind of Core task; `mistakes` for "Practise my mistakes". */
 export interface StartChoice {
+  /** One untimed question from each Core subtest. */
+  sampler?: boolean;
   mock?: number;
   section?: SectionId;
   passage?: string;

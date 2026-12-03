@@ -34,7 +34,7 @@ export const CHANNELS: readonly {
     platform: 'WhatsApp',
     title: 'Our WhatsApp community',
     body: 'We also have a community on WhatsApp, alongside the Instagram page.',
-    action: communityInvite ? 'Join the WhatsApp community' : 'Ask about the WhatsApp community on Instagram',
+    action: communityInvite ? 'Join the WhatsApp community' : 'Message us on Instagram about joining WhatsApp',
     href: communityInvite || CONTACT.instagramUrl,
     emphasis: 'secondary',
   },

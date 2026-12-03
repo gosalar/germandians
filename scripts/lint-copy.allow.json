@@ -24,10 +24,10 @@
     "reason": "Single-character decorative speech-bubble badge glyph (aria-hidden=\"true\") paired with '?' and a heart icon, not prose punctuation."
   },
   {
-    "file": "src/pages/Home/Faq/data.tsx",
+    "file": "src/pages/Faq/data.tsx",
     "rule": "guarantee",
     "text": "Can you guarantee admission?",
-    "reason": "Visitor question in the Home FAQ, answered immediately with 'No. Universities make every admission decision themselves.'"
+    "reason": "Visitor question on the full FAQ (/faq), answered immediately with 'No. Universities make every admission decision themselves.'"
   },
   {
     "file": "src/pages/Home/Journey/data.ts",

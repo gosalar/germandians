@@ -342,6 +342,22 @@ function buildRightCard(entry, tone) {
         </div>
       </div>`;
 
+    case 'tools':
+      return `<div class="card" style="box-shadow:10px 10px 0 ${tone.shadow}">
+        ${cardHead('Free tools', 'Plan every step', tone)}
+        <div class="card-body">
+          ${checkRows(['Before you apply', 'While you apply', 'After admission'])}
+        </div>
+      </div>`;
+
+    case 'faq':
+      return `<div class="card" style="box-shadow:10px 10px 0 ${tone.shadow}">
+        ${cardHead('Germandians FAQ', 'Plain answers', tone)}
+        <div class="card-body">
+          ${checkRows(['Profile review', 'The service', 'Fees and terms', 'Requirements'])}
+        </div>
+      </div>`;
+
     case 'terms':
       return `<div class="card" style="box-shadow:10px 10px 0 ${tone.shadow}">
         ${cardHead('Site terms', 'Plain summary', tone)}

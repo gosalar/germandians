@@ -7,21 +7,40 @@
   @include m.section-padding;
 }
 
-// The copy (headline, introduction, links, buttons) beside the receipt from $bp-fees-columns; stacked below.
+// On phones the receipt follows the explanation and precedes the related links.
 .grid {
   @include m.container;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(48px, 6vw, 96px);
-  align-items: center;
+  grid-template-areas: 'copy receipt' 'actions receipt';
+  grid-template-rows: 1fr 1fr;
+  column-gap: clamp(48px, 6vw, 96px);
+  row-gap: 22px;
 
   @include m.below(t.$bp-fees-columns) {
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+    grid-template-areas: 'copy' 'receipt' 'actions';
+    grid-template-rows: auto;
   }
 }
 
 .copy {
+  grid-area: copy;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.receipt {
+  grid-area: receipt;
+  align-self: center;
+}
+
+// The links and buttons keep the copy's 22px rhythm (plus the buttons' 10px margin), as when they sat inside it.
+.actions {
+  grid-area: actions;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -29,30 +48,13 @@
 }
 
 .title {
-  margin: 0;
-  font-family: t.$font-display;
-  font-weight: 900;
-  color: t.$yellow;
-  line-height: 0.84;
-}
-
-.titleBig {
-  display: block;
-  font-stretch: 70%;
-  font-size: clamp(76px, 9.4vw, 152px);
-  letter-spacing: -0.025em;
-  word-spacing: 0.12em;
-}
-
-.titleSmall {
-  display: block;
-  margin-top: 16px;
-  font-stretch: 100%;
-  font-size: clamp(28px, 3vw, 44px);
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  @include m.display-heading(clamp(38px, 5vw, 74px));
   color: t.$white;
-  text-wrap: balance;
+
+  > strong {
+    display: block;
+    color: t.$yellow;
+  }
 }
 
 .introBody {

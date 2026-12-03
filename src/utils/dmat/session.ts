@@ -1,5 +1,5 @@
 import { DMAT_FORMAT } from '../applicationFacts.ts';
-import { CURRENT_FIGURE_BANK_REVISION, LEGACY_FIGURE_BANK_REVISION, SECTION_IDS } from './types.ts';
+import { CORE_SUBTESTS, CURRENT_FIGURE_BANK_REVISION, LEGACY_FIGURE_BANK_REVISION, SECTION_IDS } from './types.ts';
 import type { Answer, CoreSubtest, FigureBankRevision, Mode, SectionId, StartChoice, TextSize } from './types';
 
 /**
@@ -9,6 +9,13 @@ import type { Answer, CoreSubtest, FigureBankRevision, Mode, SectionId, StartCho
 
 /** Who ended a section: the visitor's own "End section", the clock, or "Leave test". */
 export const ENDED_BY = ['visitor', 'time', 'stop'] as const;
+
+/** Stable ids of the introductory tasks, from the existing untimed practice banks. */
+export const SAMPLER_TASKS = {
+  figures: 'practice-F-l2',
+  equations: 'practice-E-l10',
+  latin: 'practice-L-l1',
+} as const satisfies Record<CoreSubtest, string>;
 
 export interface SectionRun {
   id: SectionId;
@@ -28,14 +35,16 @@ export interface Session {
   mode: Mode;
   /** 1..n for a full mock or timed section; omitted in untimed practice. */
   mock?: number;
-  /** Full mock: four. One section: one. Practice: one, never timed. */
+  /** Full mock: four. One section: one. Untimed practice can span multiple sections. */
   sections: SectionRun[];
   /** Full mock only. */
   breakStartedAt: number | null;
   /** Practice only: show only Core tasks that carry this tag. */
   practiceTag: string | null;
-  /** Practice only: show only these specific task or question ids ("Practise my mistakes"). */
+  /** Practice only: show only these specific task or question ids. */
   practiceIds?: string[] | null;
+  /** The introductory three-question practice run. */
+  sampler?: true;
   answers: Record<string, Answer>;
   marked: string[];
   /** Practice only: tasks whose explanation has been shown; their answers are locked. */
@@ -97,9 +106,9 @@ function beginRun(session: Session, id: SectionId, now: number): Session {
   };
 }
 
-/** The sections a test runs, in order: all four in a full mock, otherwise the one chosen. */
+/** The sections a test runs, in order. */
 export const sectionIdsFor = (mode: Mode, choice: StartChoice): readonly SectionId[] =>
-  mode === 'full' ? SECTION_IDS : [choice.section ?? 'figures'];
+  mode === 'full' ? SECTION_IDS : mode === 'practice' && choice.sampler ? CORE_SUBTESTS : [choice.section ?? 'figures'];
 
 /** The set a section of this test draws from; see `SectionRun.setId`. */
 export const setIdFor = (mode: Mode, section: SectionId, choice: StartChoice): string =>
@@ -116,9 +125,10 @@ export const mockFor = (mode: Mode, choice: StartChoice): number | undefined =>
   mode === 'practice' ? choice.mistakes ? choice.mock : undefined : choice.mock ?? 1;
 
 export function createSession(mode: Mode, choice: StartChoice, now: number, returning: boolean): Session {
-  const mistakes = mode === 'practice' ? choice.mistakes : undefined;
+  const sampler = mode === 'practice' && choice.sampler === true;
+  const mistakes = mode === 'practice' && !sampler ? choice.mistakes : undefined;
   const ids = sectionIdsFor(mode, choice);
-  const mock = mockFor(mode, choice);
+  const mock = sampler ? undefined : mockFor(mode, choice);
   const sections: SectionRun[] = mistakes && mistakes.sections.length > 0
     ? mistakes.sections.map((entry, index) => ({
         id: entry.id,
@@ -143,8 +153,9 @@ export function createSession(mode: Mode, choice: StartChoice, now: number, retu
     ...(mock !== undefined ? { mock } : {}),
     sections,
     breakStartedAt: null,
-    practiceTag: mode === 'practice' && !mistakes && ids[0] !== 'academic' ? choice.tag ?? null : null,
-    practiceIds: mistakes ? [...mistakes.taskIds] : null,
+    practiceTag: mode === 'practice' && !mistakes && !sampler && ids[0] !== 'academic' ? choice.tag ?? null : null,
+    practiceIds: sampler ? Object.values(SAMPLER_TASKS) : mistakes ? [...mistakes.taskIds] : null,
+    ...(sampler ? { sampler: true } : {}),
     answers: {},
     marked: [],
     checked: [],

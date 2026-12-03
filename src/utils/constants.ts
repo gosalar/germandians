@@ -9,7 +9,12 @@ export const ROUTES = Object.fromEntries(PAGE_REGISTRY.map(({ key, path }) => [k
 
 export const hashLink = (id: string) => `#${id}`;
 
-export const NAV_CTA = { id: SECTIONS.contactForm, label: 'Get my profile reviewed' } as const;
+/** Profile-review links land on the introduction above the form, so the visitor sees that the review is free and when to expect a reply. */
+export const NAV_CTA = { id: SECTIONS.contact, label: 'Get my profile reviewed' } as const;
+/** The main profile-review button on Home, the FAQ and the tools page. */
+export const PROFILE_REVIEW_CTA = 'Get my free profile review';
+export const PROFILE_REVIEW_INTRO = 'Your profile review is free. Leave your WhatsApp number and our team will message you to get started. We aim to reply within 24 hours.';
+export const PROFILE_REVIEW_SCOPE = 'The review looks at your academic record, APS and language evidence against programme requirements.';
 
 /** The site's own tools (the grade check, the requirements questions) work without an account. */
 export const NO_LOGIN_NEEDED = 'No login or email needed';
@@ -33,10 +38,10 @@ export const COMMUNITY = {
   description: 'On Instagram and in our WhatsApp community, people ask us about studying in Germany.',
 } as const;
 
-/** How Germandians began, as the owners tell it. The home story section and the About page read it. */
+/** How Germandians began, as the owners tell it. */
 export const ORIGIN_STORY = 'Germandians began as a page where we answered questions from Indian students who wanted to study in Germany. The consultancy grew out of what they kept asking us.';
 
-/** The unpaid guidance that came before the paid service. Stated once on Home, in the opening. */
+/** The unpaid guidance that came before the paid service, shown on About. */
 export const TRACK_RECORD = {
   sentence: 'We guided up to 70 students over two years, unpaid, before the paid service began.',
   /** The same fact as a sticker: the figure, then what it counts. */
@@ -44,13 +49,14 @@ export const TRACK_RECORD = {
   short: 'students guided, unpaid, before we charged',
 } as const;
 
-/** Who checks, approves and holds the accounts. Stated in full once, in the commitments table. */
+/** Who checks, approves and holds the accounts. */
 export const APPLICANT_CONTROL = 'You check the facts, approve each submission and keep control of your own accounts, so the confirmations come to you.';
 
 /**
  * Help with housing and settling in, as the owners describe the service. Official housing facts and their
- * sources stay in applicationFacts. The home section lists this help in full; the journey, the commitments
- * table and the FAQ read these sentences rather than retyping them.
+ * sources stay in applicationFacts. The home housing section summarises the help in two cards and shows the
+ * availability, complimentary and quote sentences under them. The journey, the FAQ, the arrival checklist,
+ * the parents page, the terms and the requirements guide read these sentences rather than retyping them.
  */
 export const ARRIVAL_SUPPORT = {
   availability: 'Housing depends on availability, so a room is not guaranteed.',
@@ -106,11 +112,10 @@ export const GERMAN_LESSONS = {
 } as const;
 
 /**
- * The dMAT practice offer. The home intro and the practice page read the same sentences, and both show the
- * independence note wherever the practice is offered. What the dMAT is comes from `DMAT.about`.
+ * The dMAT practice offer and independence note. What the dMAT is comes from `DMAT.about`.
  */
 export const DMAT_PRACTICE = {
-  modes: 'Practise the dMAT task types: a full mock, one section, or practice without the clock.',
+  modes: 'Practise the dMAT task types: try three questions, take a full mock or one timed section, or practise without the clock.',
   independence: 'Independent practice material from Germandians. Not affiliated with or endorsed by g.a.s.t., which runs the dMAT.',
 } as const;
 
@@ -187,7 +192,8 @@ export const DESTINATIONS = {
   terms: { kind: 'page', page: 'terms' },
   fees: { kind: 'section', section: SECTIONS.fees },
   journey: { kind: 'section', section: SECTIONS.journey },
-  faq: { kind: 'section', section: SECTIONS.faq },
+  faq: { kind: 'page', page: 'faq' },
+  tools: { kind: 'page', page: 'tools' },
   contact: { kind: 'section', section: SECTIONS.contact },
   profileReview: { kind: 'section', section: NAV_CTA.id },
   instagram: { kind: 'external', href: CONTACT.instagramUrl, target: '_blank' as const, rel: 'noopener' as const },
@@ -227,18 +233,46 @@ export const PAGE_LINKS = {
   arrival: { destination: DESTINATIONS.arrival, label: 'Arrival checklist' },
   parents: { destination: DESTINATIONS.parents, label: 'For parents' },
   choosingHelp: { destination: DESTINATIONS.choosingHelp, label: 'Before you pay anyone' },
+  tools: { destination: DESTINATIONS.tools, label: 'Free tools' },
+  faq: { destination: DESTINATIONS.faq, label: 'FAQ' },
 } as const satisfies Record<string, NavigationLink>;
+
+/** Ordered once for the directory and both navigation layouts. */
+export const TOOL_GROUPS = [
+  {
+    id: 'before', label: 'Before you apply', tools: [
+      { label: 'Requirements checklist', href: `${ROUTES.requirements}#questions`, description: 'Answer six questions to find the next steps that apply to you.', startHere: true },
+      { label: 'Grade check', href: ROUTES.check, description: 'Convert your marks to the German grading scale.' },
+      { label: 'Credit matching', href: ROUTES.creditMatch, description: 'Compare the courses on your transcript with a programme’s subject requirements.' },
+      { label: 'dMAT practice', href: ROUTES.dmatPractice, description: 'Try three untimed questions, practise a section or take a full mock.' },
+    ],
+  },
+  {
+    id: 'while', label: 'While you apply', tools: [
+      { label: 'Application plan', href: ROUTES.applicationPlan, description: 'Keep your programmes, deadlines and document checklists in one place.' },
+      { label: 'SOP planner', href: ROUTES.sopPlanner, description: 'Outline your Statement of Purpose in your own words.' },
+      { label: 'Budget planner', href: ROUTES.budget, description: 'Plan one-off and monthly costs in euros and rupees.' },
+    ],
+  },
+  {
+    id: 'after', label: 'After admission', tools: [
+      { label: 'Arrival checklist', href: ROUTES.arrival, description: 'Work through the practical steps for settling in Germany.' },
+      { label: 'German words', href: ROUTES.germanWords, description: 'Look up everyday German words for university and life in Germany.' },
+    ],
+  },
+] as const;
 
 /**
  * Header order. The inline row starts at 1220px (`$bp-nav`), the narrowest width at which these entries
  * fit on one line with a group open; below it the menu button takes over. The row has no spare room for
  * another top-level link at 1220px, so related pages share a group: the requirements guide and the two
- * dMAT pages under Admissions, the people and the community under About. Measured on 17 November 2026
- * at 1219, 1220 and 1221px with each group open: one line, nothing clipped, 45px between the brand and
- * the row at 1220px. Re-measure at those widths before adding an entry.
+ * dMAT pages under Admissions, the people and the community under About. Measured on 3 December 2026
+ * at 1219, 1220 and 1221px with each group open: one line, nothing clipped, 41px between the brand and
+ * the row at 1220px with a mouse and 21px on a touch screen, where the Free tools toggle is 44px wide.
+ * Re-measure at those widths before adding an entry.
  */
 const NAV_ENTRIES: readonly (NavigationLink | NavigationGroup)[] = [
-  PAGE_LINKS.gradeCheck,
+  PAGE_LINKS.tools,
   {
     kind: 'group',
     id: 'nav-admissions',
@@ -250,7 +284,7 @@ const NAV_ENTRIES: readonly (NavigationLink | NavigationGroup)[] = [
   PAGE_LINKS.learnGerman,
   { destination: DESTINATIONS.fees, label: 'Fees' },
   { destination: DESTINATIONS.journey, label: 'Journey' },
-  { destination: DESTINATIONS.faq, label: 'FAQ' },
+  PAGE_LINKS.faq,
   { destination: DESTINATIONS.contact, label: 'Contact' },
 ];
 
@@ -298,7 +332,7 @@ export const SOP_INTRO = [
 ] as const;
 export const FUNDING_VISA_HELP = 'Help with your loan, blocked account and visa.';
 export const UNIVERSITY_INDEPENDENCE = "We study at German universities, but we don't represent any of them and none of them pay us.";
-/** The housing offer in its parts. The home housing section and the parents page read them. */
+/** The housing offer in its parts. The parents page reads them all; the home housing section shows `costs` in its "Before you fly" card. */
 export const HOUSING_SUPPORT = {
   explore: 'We help you explore your options, from student residences to private rooms.',
   apply: 'We help you prepare, send and follow up your applications.',

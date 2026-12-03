@@ -7,6 +7,7 @@ import {
   BANDS, COLOURS, CORE_SUBTESTS, LETTERS, SHAPES,
   type CoreTask, type Frame, type Passage,
 } from '../../src/utils/dmat/types.ts';
+import { SAMPLER_TASKS } from '../../src/utils/dmat/session.ts';
 import { bankDir, generateBank, stableJson } from './build-bank.ts';
 import { SHAPE_PERIOD } from './core/figures.ts';
 import { checkCore } from './core/generate.ts';
@@ -186,6 +187,15 @@ for (const { set } of coreBanks) {
       coreCount++;
     }
   }
+}
+
+// "Try 3 questions" names one task from each untimed Core practice bank by id; a rebuilt bank must keep it there.
+for (const kind of CORE_SUBTESTS) {
+  const id = SAMPLER_TASKS[kind];
+  const expected = `${kind}-practice.json`;
+  const found = [...files].filter(([, data]) => Array.isArray(data) && data.some((entry: { id?: unknown }) => entry?.id === id))
+    .map(([name]) => name);
+  assert.deepEqual(found, [expected], `Sampler task ${id} must be in ${expected} only (found in: ${found.join(', ') || 'no bank file'})`);
 }
 
 let mockPassageTotal = 0;

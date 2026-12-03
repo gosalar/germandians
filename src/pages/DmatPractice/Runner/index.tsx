@@ -61,6 +61,7 @@ interface TopBarContentProps {
   section: SectionId;
   mock?: number;
   practice: boolean;
+  sampler: boolean;
   hasNextPracticeSection: boolean;
   academic: boolean;
   onOpenEnd(): void;
@@ -74,6 +75,7 @@ function TopBarContent({
   section,
   mock,
   practice,
+  sampler,
   hasNextPracticeSection,
   academic,
   onOpenEnd,
@@ -88,11 +90,14 @@ function TopBarContent({
 
   return (
     <>
-      <div className={styles.heading}><h1 tabIndex={-1}>{labels.name}</h1><p>{RUNNER_COPY.part(labels.module, part, moduleSections.length, practice ? undefined : mock)}</p></div>
+      <div className={styles.heading}><h1 tabIndex={-1}>{labels.name}</h1><p>{sampler ? RUNNER_COPY.sampler.caption : RUNNER_COPY.part(labels.module, part, moduleSections.length, practice ? undefined : mock)}</p></div>
       <div className={styles.topActions}>
         {!practice && <Button variant="ring-dark" size="nav" onClick={onOpenEnd}>{endLabel}</Button>}
-        {hasNextPracticeSection && <Button variant="ring-dark" size="nav" onClick={onEndSection}>{RUNNER_COPY.nextSection}</Button>}
-        <Button variant="ring-dark" size="nav" onClick={() => practice ? onStopEarly() : onOpenLeave()}>{practice ? RUNNER_COPY.finish : RUNNER_COPY.leave}</Button>
+        {!sampler && hasNextPracticeSection && <Button variant="ring-dark" size="nav" onClick={onEndSection}>{RUNNER_COPY.nextSection}</Button>}
+        {/* Untimed practice, the sampler included, ends at once; only a timed test asks first. */}
+        <Button variant="ring-dark" size="nav" onClick={() => practice ? onStopEarly() : onOpenLeave()}>
+          {sampler ? RUNNER_COPY.sampler.leave : practice ? RUNNER_COPY.finish : RUNNER_COPY.leave}
+        </Button>
       </div>
     </>
   );
@@ -127,6 +132,8 @@ function RunnerBody({
 }: RunnerBodyProps) {
   const taskArea = useRef<HTMLDivElement>(null);
   const numbers = useRef<HTMLDivElement>(null);
+  const explanation = useRef<HTMLDivElement>(null);
+  const requestedExplanation = useRef(false);
   const academic = content.section === 'academic';
   const items = academic ? content.passages : content.tasks;
   const position = Math.max(0, Math.min(session.position[section] ?? 0, items.length - 1));
@@ -135,6 +142,9 @@ function RunnerBody({
   const markedSet = new Set(session.marked);
   const checked = item ? checkedSet.has(item.id) : false;
   const marked = item ? markedSet.has(item.id) : false;
+  const samplerProgress = session.sampler
+    ? RUNNER_COPY.sampler.progress(session.sections.findIndex((run) => run.id === section) + 1, session.sections.length)
+    : null;
 
   let right = 0;
   if (practice && checkedSet.size > 0) {
@@ -151,6 +161,12 @@ function RunnerBody({
   useEffect(() => {
     taskArea.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [item?.id]);
+
+  useEffect(() => {
+    if (!checked || !requestedExplanation.current) return;
+    requestedExplanation.current = false;
+    explanation.current?.focus();
+  }, [checked]);
 
   // Keeps the current number in view in the scrolling strip, with half a number of its neighbours showing.
   useEffect(() => {
@@ -177,10 +193,14 @@ function RunnerBody({
           <PassageTask key={item.id} passage={item} answers={session.answers} mode="answer" onAnswer={onAnswer} checked={practice ? session.checked : undefined} onCheck={practice ? onCheck : undefined} immersive />
         ) : (
           <div className={styles.coreTask}>
-            <h2 className={practice ? styles.srOnly : styles.taskTitle}>{RUNNER_COPY.position(false, position + 1, items.length)}</h2>
+            {/* Each sampler section holds one task, so the sampler's own count matches "Question n of 3" on screen. */}
+            <h2 className={practice ? styles.srOnly : styles.taskTitle}>{samplerProgress ?? RUNNER_COPY.position(false, position + 1, items.length)}</h2>
             <TaskView key={item.id} task={item} answer={session.answers[item.id]} mode={practice && checked ? 'review' : 'answer'} onAnswer={(answer) => onAnswer(item.id, answer)} />
             {section === 'figures' && <p className={styles.accessNote}>{RUNNER_COPY.figuresAccess}</p>}
-            {practice && <div className={styles.practiceActions}>
+            {session.sampler && checked && <div ref={explanation} tabIndex={-1} className={styles.practiceActions}>
+              <Explanation task={item} answer={session.answers[item.id]} />
+            </div>}
+            {practice && !session.sampler && <div className={styles.practiceActions}>
               {checked && <Explanation task={item} answer={session.answers[item.id]} />}
               <Button
                 variant="navy"
@@ -198,7 +218,24 @@ function RunnerBody({
           </div>
         ))}
       </div>
-      <div className={styles.bottomBar}>
+      {session.sampler ? <div className={styles.samplerBar}>
+        <p className={styles.practiceProgress}>{samplerProgress}</p>
+        <Button
+          variant="navy"
+          size="nav"
+          disabled={!item || (!checked && !isAnswered(item, session.answers))}
+          onClick={() => {
+            if (!item) return;
+            if (checked) onEndSection();
+            else {
+              requestedExplanation.current = true;
+              onCheck(item.id);
+            }
+          }}
+        >
+          {!checked ? RUNNER_COPY.check : hasNextPracticeSection ? RUNNER_COPY.sampler.next : RUNNER_COPY.sampler.record}
+        </Button>
+      </div> : <div className={styles.bottomBar}>
         <Button variant="ring" size="nav" disabled={position === 0} onClick={() => onGoTo(position - 1)}>{RUNNER_COPY.back}</Button>
         {practice ? <p className={styles.practiceProgress}>{RUNNER_COPY.position(academic, position + 1, items.length)}<span>{RUNNER_COPY.rightCount(right)}</span></p> : <div ref={numbers} className={styles.numbers} role="group" aria-label={RUNNER_COPY.tasks}>
           {items.map((screen, index) => {
@@ -214,7 +251,7 @@ function RunnerBody({
         <Button variant={marked ? 'navy' : 'ring'} size="nav" aria-pressed={marked} onClick={() => item && onMark(item.id)}>{RUNNER_COPY.mark}</Button>
         <Button variant="navy" size="nav" disabled={position >= items.length - 1} onClick={() => onGoTo(position + 1)}>{RUNNER_COPY.next}</Button>
         {!practice && <p className={styles.legend}>{RUNNER_COPY.legend}</p>}
-      </div>
+      </div>}
     </>
   );
 }
@@ -260,6 +297,7 @@ export default function Runner({ session, phase, content, onAnswer, onCheck, onM
           section={section}
           mock={session.mock}
           practice={practice}
+          sampler={session.sampler === true}
           hasNextPracticeSection={hasNextPracticeSection}
           academic={academic}
           onOpenEnd={() => endDialog.current?.showModal()}

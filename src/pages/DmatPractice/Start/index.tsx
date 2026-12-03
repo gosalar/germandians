@@ -11,7 +11,7 @@ import { SOURCES } from '@/utils/applicationFacts';
 import { ROUTES } from '@/utils/constants';
 import type { HistoryAttempt } from '@/utils/dmat/history';
 import type { Session } from '@/utils/dmat/session';
-import { MODES, SECTION_IDS, type Mode, type SectionId, type StartChoice } from '@/utils/dmat/types';
+import { CORE_SUBTESTS, MODES, SECTION_IDS, type Mode, type SectionId, type StartChoice } from '@/utils/dmat/types';
 
 import { MOCK_COUNT, MOCK_NUMBERS, PRACTICE_PASSAGES } from '../bank';
 import { MODE_LABELS, PAGE_COPY, SECTION_LABELS } from '../data';
@@ -59,8 +59,13 @@ function ResumeBanner({ session, onResume, onDiscard }: { session: Session; onRe
   );
 }
 
+const PICKER_MODES = ['sampler', ...MODES] as const;
+type PickerMode = (typeof PICKER_MODES)[number];
+const choiceName = (mode: PickerMode) => mode === 'sampler' ? START_COPY.sampler.name : MODE_LABELS[mode].name;
+const choiceDescription = (mode: PickerMode) => mode === 'sampler' ? START_COPY.sampler.description : MODE_DESCRIPTIONS[mode];
+
 function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'preset' | 'storageFailed' | 'onPrepare' | 'onStart'>) {
-  const [mode, setMode] = useState<Mode>(preset?.mode ?? 'full');
+  const [mode, setMode] = useState<PickerMode>(preset?.mode ?? 'sampler');
   const [mock, setMock] = useState<number>(preset?.choice.mock ?? MOCK_NUMBERS[0] ?? 1);
   const [section, setSection] = useState<SectionId>(preset?.choice.section ?? SECTION_IDS[0]);
   const [passage, setPassage] = useState(preset?.choice.passage ?? PRACTICE_PASSAGES[0]?.id);
@@ -69,7 +74,7 @@ function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'p
   const reducedMotion = useReducedMotion();
   const { heroCtaRef } = usePageChromeActions();
   const prefix = useId();
-  const chooseMock = mode !== 'practice';
+  const chooseMock = mode === 'full' || mode === 'section';
   const choosePassage = mode === 'practice' && section === 'academic';
 
   useEffect(() => () => {
@@ -79,22 +84,23 @@ function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'p
   const start = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (stamped || (choosePassage && !passage)) return;
-    const choice: StartChoice = mode === 'full' ? { mock } : mode === 'section' ? { mock, section } : { section };
+    const runMode: Mode = mode === 'sampler' ? 'practice' : mode;
+    const choice: StartChoice = mode === 'sampler' ? { sampler: true } : mode === 'full' ? { mock } : mode === 'section' ? { mock, section } : { section };
     if (choosePassage) choice.passage = passage;
     if (mode === 'practice' && section === preset?.choice.section && preset.choice.tag) {
       choice.tag = preset.choice.tag;
     }
-    onPrepare?.(mode, choice);
+    onPrepare?.(runMode, choice);
 
     if (reducedMotion) {
-      onStart(mode, choice);
+      onStart(runMode, choice);
       return;
     }
     setStamped(true);
     timer.current = window.setTimeout(() => {
       timer.current = null;
       setStamped(false);
-      onStart(mode, choice);
+      onStart(runMode, choice);
     }, 450);
   };
 
@@ -107,16 +113,16 @@ function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'p
         </header>
         <fieldset disabled={stamped}>
           <legend>{START_COPY.mode}</legend>
-          {MODES.map((value) => (
+          {PICKER_MODES.map((value) => (
             <label key={value} className={styles.choice} data-selected={mode === value}>
               <input
                 type="radio" name={`${prefix}-mode`} value={value} checked={mode === value}
                 onChange={() => setMode(value)}
-                aria-label={MODE_LABELS[value].name} aria-describedby={`${prefix}-${value}`}
+                aria-label={choiceName(value)} aria-describedby={`${prefix}-${value}`}
               />
               <span>
-                <strong>{MODE_LABELS[value].name}</strong>
-                <span id={`${prefix}-${value}`} className={styles.description}>{MODE_DESCRIPTIONS[value]}</span>
+                <strong>{choiceName(value)}</strong>
+                <span id={`${prefix}-${value}`} className={styles.description}>{choiceDescription(value)}</span>
               </span>
             </label>
           ))}
@@ -134,7 +140,13 @@ function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'p
             </div>
           </fieldset>
         )}
-        {mode !== 'full' && (
+        {mode === 'sampler' && (
+          <div className={styles.sampler}>
+            <p><strong>{START_COPY.sampler.questions}</strong></p>
+            <ol>{CORE_SUBTESTS.map((id) => <li key={id}>{SECTION_LABELS[id].name}</li>)}</ol>
+          </div>
+        )}
+        {(mode === 'section' || mode === 'practice') && (
           <fieldset disabled={stamped}>
             <legend>{START_COPY.sections}</legend>
             <div className={styles.options}>
@@ -160,7 +172,7 @@ function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'p
             </div>
           </fieldset>
         )}
-        {mode !== 'practice' && (
+        {chooseMock && (
           <fieldset disabled={stamped}>
             <legend>{START_COPY.reminders}</legend>
             {[
@@ -176,7 +188,7 @@ function Slip({ preset, storageFailed, onPrepare, onStart }: Pick<StartProps, 'p
         )}
         <div className={styles.slipFooter}>
           <Button ref={heroCtaRef} type="submit" variant="yellow" size="lg" disabled={stamped || (choosePassage && !passage)}>
-            {MODE_LABELS[mode].start}
+            {mode === 'sampler' ? START_COPY.sampler.start : MODE_LABELS[mode].start}
           </Button>
           {stamped && (
             <span className={styles.stamp}>

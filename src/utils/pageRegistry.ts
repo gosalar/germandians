@@ -1,4 +1,5 @@
 import { SECTIONS } from './sections.ts';
+import { FAQ_SECTIONS } from './faqSections.ts';
 
 /** Public-page identity, also loaded directly by Node. */
 
@@ -14,7 +15,25 @@ export const PAGE_REGISTRY = [
     shell: 'site',
     prerender: true,
     sitemap: true,
-    sections: Object.values(SECTIONS),
+    sections: [SECTIONS.top, SECTIONS.fees, SECTIONS.journey, SECTIONS.housing, SECTIONS.community, SECTIONS.learnGerman, SECTIONS.mentors, SECTIONS.sop, SECTIONS.faq, SECTIONS.contact, SECTIONS.contactForm],
+  },
+  {
+    key: 'tools',
+    path: '/tools',
+    file: 'routes/tools.tsx',
+    shell: 'site',
+    prerender: true,
+    sitemap: true,
+    sections: [SECTIONS.top, 'before', 'while', 'after', 'guides'],
+  },
+  {
+    key: 'faq',
+    path: '/faq',
+    file: 'routes/faq.tsx',
+    shell: 'site',
+    prerender: true,
+    sitemap: true,
+    sections: [SECTIONS.top, ...Object.values(FAQ_SECTIONS)],
   },
   {
     key: 'check',
@@ -59,7 +78,8 @@ export const PAGE_REGISTRY = [
     shell: 'site',
     prerender: true,
     sitemap: true,
-    sections: [SECTIONS.top],
+    // The team section renders while `TEAM` in src/pages/About/data.ts has entries; drop it here if that list empties.
+    sections: [SECTIONS.top, SECTIONS.aboutTeam],
   },
   {
     key: 'community',

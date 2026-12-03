@@ -1,14 +1,14 @@
 import { Link } from 'react-router';
 
 import type { SummarySource } from '@/services/profileReview';
-import { CONTACT, ROUTES } from '@/utils/constants';
+import { CONTACT, PROFILE_REVIEW_INTRO, PROFILE_REVIEW_SCOPE, ROUTES } from '@/utils/constants';
 
 import styles from './styles.module.scss';
 
 export const CONTACT_COPY = {
   screenLabel: 'Contact',
   title: 'Get your profile reviewed',
-  body: 'Send us your details for a profile review. Once we receive them, an admin will reply on WhatsApp. Or reach us directly:',
+  body: PROFILE_REVIEW_INTRO,
   instagram: 'Instagram',
   emailLabel: 'Email',
 } as const;
@@ -27,7 +27,7 @@ export const FORM_COPY = {
   hintTitle: 'What happens next',
   hintReply: 'Once we receive your enquiry, an admin replies on WhatsApp, at the number above.',
   hintUse: 'We use your name to address you and your WhatsApp number to reply. Email is optional.',
-  hintReview: 'The review looks at your academic record, APS and language evidence against programme requirements.',
+  hintReview: PROFILE_REVIEW_SCOPE,
   submit: 'Request my profile review',
   openDraft: 'Open email draft',
   sendingButton: 'Sending…',

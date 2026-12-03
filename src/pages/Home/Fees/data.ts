@@ -16,7 +16,9 @@ export const RECEIPT_ITEMS = [
 ];
 
 export const FEES_COPY = {
-  intro: `${FEE_POLICY.exception} The receipt lists the full service; your quote confirms what yours includes.`,
+  title: 'No admission?',
+  titleEmphasis: 'No service fee.',
+  intro: 'Under our standard arrangement, you pay us only if you’re admitted. Your written quote explains what’s included, what counts as admission and whether any exceptions apply. Application, test, and visa fees are separate.',
   /** Link to the FAQ's fee questions, where the quote terms and payment timing are answered. */
   quoteLink: 'How the quote works',
   /** Link to the costs topic on /requirements: what students pay to other organisations. */

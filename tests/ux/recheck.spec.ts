@@ -93,6 +93,7 @@ for (const [width, height] of viewports) {
         }
       }
       if (!path) {
+        await page.getByRole('button', { name: 'See an example month-by-month timeline' }).click();
         for (let month = 1; month <= 7; month++) {
           await page.getByRole('button', { name: `Month ${month}`, exact: true }).click();
           await expect(page.getByTestId('month-tasks')).toBeVisible();
@@ -110,8 +111,8 @@ for (const [width, height] of viewports) {
           if (await question.getAttribute('aria-expanded') === 'false') await page.keyboard.press('Enter');
           await expect(question).toHaveAttribute('aria-expanded', 'true');
         }
-        await page.getByRole('button', { name: 'Replay stamp animation' }).click();
-        await expect(page.locator('#sop [data-stamped="true"]')).toHaveCount(2);
+        await expect(page.locator('#sop').getByText('Not admitted', { exact: true })).toBeVisible();
+        await expect(page.locator('#sop').getByText('Admitted', { exact: true })).toBeVisible();
       }
       if (path === 'check') {
         await page.getByRole('button', { name: 'CGPA / 10 (Pass 4.0)', exact: true }).click();

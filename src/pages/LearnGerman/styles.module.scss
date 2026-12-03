@@ -1,6 +1,12 @@
 @use '@/utils/styles/tokens' as t;
 @use '@/utils/styles/mixins' as m;
 
+.communityNote {
+  @include m.container;
+  padding: 22px clamp(20px, 5vw, 72px);
+  text-align: center;
+}
+
 // Shared section scale for the page's bands. Slightly tighter than the home sections: the page is short.
 %band {
   padding: clamp(64px, 8vw, 112px) clamp(20px, 5vw, 72px);

@@ -292,5 +292,8 @@
 }
 
 .another {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   padding-block: 28px;
 }

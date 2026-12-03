@@ -10,12 +10,12 @@ for (const path of ['/check', '/check/', '/requirements', '/requirements/']) {
     await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
     const nav = page.locator('nav').first();
     const review = nav.getByRole('link', { name: 'Get my profile reviewed', exact: true });
-    await expect(review).toHaveAttribute('href', '#contact-form');
+    await expect(review).toHaveAttribute('href', '#contact');
     await expect(nav.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute('href', '#contact');
     // Sections that only Home has still lead there.
     await expect(nav.getByRole('link', { name: 'Fees', exact: true })).toHaveAttribute('href', '/#fees');
     await review.click();
-    await expect(page.locator('#contact-form')).toBeInViewport();
+    await expect(page.locator('#contact h2')).toBeInViewport();
     expect(new URL(page.url()).pathname).toBe(path);
   });
 }
@@ -60,7 +60,7 @@ for (const path of ['/', '/check', '/requirements']) for (const width of [390, 1
       await page.locator('nav').getByRole('button', { name: 'Close', exact: true }).click();
       if (!configured) {
         await actionBar.click();
-        await expect(page.locator('#contact-form')).toBeInViewport();
+        await expect(page.locator('#contact h2')).toBeInViewport();
       }
     }
     await page.locator('#f-name').focus();
@@ -198,7 +198,7 @@ test('the community page offers a WhatsApp join link only when an invitation is 
   } else {
     await expect(main.locator('a[href*="chat.whatsapp.com"], a[href*="whatsapp.com/channel"]')).toHaveCount(0);
     await expect(main).not.toContainText(/join the whatsapp/i);
-    await expect(main.getByRole('link', { name: 'Ask about the WhatsApp community on Instagram' })).toHaveAttribute('href', 'https://instagram.com/germandians');
+    await expect(main.getByRole('link', { name: 'Message us on Instagram about joining WhatsApp' })).toHaveAttribute('href', 'https://instagram.com/germandians');
   }
 });
 
