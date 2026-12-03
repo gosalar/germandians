@@ -190,14 +190,15 @@
   display: flex;
   align-items: center;
   min-height: 56px;
-  border-bottom: 1px solid t.$line;
   text-decoration: none;
   @include m.navigation-font;
   font-size: 24px;
+}
 
-  &:nth-last-child(2) {
-    border-bottom: 0;
-  }
+// A rule separates each menu entry from the one before it, whatever the order of the entries, and
+// none sits above the closing button.
+.menu > * + :not(.menuCta) {
+  border-top: 1px solid t.$line;
 }
 
 // The group's links sit under its label, indented, with the same font as every other menu link.
@@ -205,14 +206,13 @@
   display: flex;
   flex-direction: column;
   padding-top: 12px;
-  border-bottom: 1px solid t.$line;
 
   .menuLink {
     padding-left: 18px;
+  }
 
-    &:last-child {
-      border-bottom: 0;
-    }
+  .menuLink + .menuLink {
+    border-top: 1px solid t.$line;
   }
 }
 
@@ -233,8 +233,6 @@
   position: relative;
 
   &[data-mobile='true'] {
-    border-bottom: 1px solid t.$line;
-
     .toolsTrigger {
       justify-content: space-between;
     }
@@ -270,6 +268,11 @@
   cursor: pointer;
   @include m.touch-area;
 
+  // `touch-area` only adds height; on a touch screen the narrow button also needs the width.
+  @media (pointer: coarse) {
+    min-width: 44px;
+  }
+
   .toolsNav[data-mobile='true'] & {
     min-width: 44px;
     min-height: 44px;
@@ -297,9 +300,21 @@
     width: 100%;
   }
 
+  // The divider is a straight rule across the link's top edge: only the lower corners are rounded.
   > a {
     grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
     border-top: 1px solid t.$line;
+    border-radius: 0 0 8px 8px;
+  }
+
+  // The links are stacked without gaps, so an extended touch area would only overlap the next link:
+  // on a touch screen each link is itself 44px tall instead.
+  .groupLink {
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
   }
 }
 

@@ -9,7 +9,10 @@ export const ROUTES = Object.fromEntries(PAGE_REGISTRY.map(({ key, path }) => [k
 
 export const hashLink = (id: string) => `#${id}`;
 
-export const NAV_CTA = { id: SECTIONS.contactForm, label: 'Get my profile reviewed' } as const;
+/** Profile-review links land on the introduction above the form, so the visitor sees that the review is free and when to expect a reply. */
+export const NAV_CTA = { id: SECTIONS.contact, label: 'Get my profile reviewed' } as const;
+/** The main profile-review button on Home, the FAQ and the tools page. */
+export const PROFILE_REVIEW_CTA = 'Get my free profile review';
 export const PROFILE_REVIEW_INTRO = 'Your profile review is free. Leave your WhatsApp number and our team will message you to get started. We aim to reply within 24 hours.';
 export const PROFILE_REVIEW_SCOPE = 'The review looks at your academic record, APS and language evidence against programme requirements.';
 
@@ -51,8 +54,9 @@ export const APPLICANT_CONTROL = 'You check the facts, approve each submission a
 
 /**
  * Help with housing and settling in, as the owners describe the service. Official housing facts and their
- * sources stay in applicationFacts. The home section lists this help in full; the journey, the commitments
- * table and the FAQ read these sentences rather than retyping them.
+ * sources stay in applicationFacts. The home housing section summarises the help in two cards and shows the
+ * availability, complimentary and quote sentences under them. The journey, the FAQ, the arrival checklist,
+ * the parents page, the terms and the requirements guide read these sentences rather than retyping them.
  */
 export const ARRIVAL_SUPPORT = {
   availability: 'Housing depends on availability, so a room is not guaranteed.',
@@ -262,9 +266,10 @@ export const TOOL_GROUPS = [
  * Header order. The inline row starts at 1220px (`$bp-nav`), the narrowest width at which these entries
  * fit on one line with a group open; below it the menu button takes over. The row has no spare room for
  * another top-level link at 1220px, so related pages share a group: the requirements guide and the two
- * dMAT pages under Admissions, the people and the community under About. Measured on 17 November 2026
- * at 1219, 1220 and 1221px with each group open: one line, nothing clipped, 45px between the brand and
- * the row at 1220px. Re-measure at those widths before adding an entry.
+ * dMAT pages under Admissions, the people and the community under About. Measured on 3 December 2026
+ * at 1219, 1220 and 1221px with each group open: one line, nothing clipped, 41px between the brand and
+ * the row at 1220px with a mouse and 21px on a touch screen, where the Free tools toggle is 44px wide.
+ * Re-measure at those widths before adding an entry.
  */
 const NAV_ENTRIES: readonly (NavigationLink | NavigationGroup)[] = [
   PAGE_LINKS.tools,
@@ -327,7 +332,7 @@ export const SOP_INTRO = [
 ] as const;
 export const FUNDING_VISA_HELP = 'Help with your loan, blocked account and visa.';
 export const UNIVERSITY_INDEPENDENCE = "We study at German universities, but we don't represent any of them and none of them pay us.";
-/** The housing offer in its parts. The home housing section and the parents page read them. */
+/** The housing offer in its parts. The parents page reads them all; the home housing section shows `costs` in its "Before you fly" card. */
 export const HOUSING_SUPPORT = {
   explore: 'We help you explore your options, from student residences to private rooms.',
   apply: 'We help you prepare, send and follow up your applications.',

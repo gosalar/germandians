@@ -1,9 +1,14 @@
 @use '@/utils/styles/tokens' as t;
 @use '@/utils/styles/mixins' as m;
 
+// Shares the white page background with the mentors section below, whose own top padding makes the gap.
 .block {
-  @include m.container;
   @include m.section-padding;
+  padding-bottom: 0;
+}
+
+.cards {
+  @include m.container;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(16px, 3vw, 32px);
@@ -37,4 +42,33 @@
 
 .body {
   @include m.body-copy;
+}
+
+// The lesson terms, beside the offer they limit.
+.terms {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: t.$font-body;
+  font-size: 16px;
+  line-height: 1.5;
+  color: t.$ink-soft;
+
+  > li {
+    position: relative;
+    padding-left: 18px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.6em;
+      width: 7px;
+      height: 7px;
+      background: t.$navy;
+    }
+  }
 }

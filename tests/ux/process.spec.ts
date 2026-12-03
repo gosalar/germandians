@@ -38,25 +38,31 @@ test('the fees section links directly to the written quote answer and the costs 
   await expect(fees.getByRole('link', { name: 'Other costs to plan for' })).toHaveAttribute('href', '/requirements#costs');
   await fees.getByRole('link', { name: 'How the quote works' }).click();
   await expect(page).toHaveURL(/\/faq\/?#written-quote$/);
-  const question = page.getByRole('button', { name: 'When do I get the terms in writing?' });
+  // Each /faq question is a native disclosure; the written quote's has the anchor id.
+  const terms = page.locator('details#written-quote');
+  const question = terms.locator('summary');
+  await expect(question).toHaveText('When do I get the terms in writing?');
   await expect(question).toBeInViewport();
   await expect(question).toBeFocused();
-  await expect(question).toHaveAttribute('aria-expanded', 'true');
-  const terms = page.getByRole('region', { name: 'When do I get the terms in writing?' });
+  await expect(terms).toHaveAttribute('open', '');
   await expect(terms).toContainText('conditional, private and backup offers');
   await expect(terms).toContainText('visa refusal');
   await expect(terms.getByRole('listitem')).toHaveCount(8);
-  const nextQuestion = page.getByRole('button', { name: 'When would I pay for mentoring?' });
-  await nextQuestion.click();
-  await expect(page.getByRole('region', { name: 'When would I pay for mentoring?' })).toHaveText(
+  const nextQuestion = page.locator('details').filter({ has: page.locator('summary').getByText('When would I pay for mentoring?', { exact: true }) });
+  await nextQuestion.locator('summary').click();
+  await expect(nextQuestion).toHaveAttribute('open', '');
+  await expect(nextQuestion.locator(':scope > div')).toHaveText(
     'Under the standard arrangement, the service fee becomes due after a university admits you. Your written quote states what triggers payment.',
   );
+  await expect(terms).toHaveAttribute('open', '');
 });
 
 test('the FAQ gives the one-line dMAT rule with its source and links to the guide topic', async ({ page }) => {
   await page.goto('/faq');
-  await page.getByRole('button', { name: 'Do I need dMAT for APS?' }).click();
-  const answer = page.getByRole('main').getByRole('region', { name: 'Do I need dMAT for APS?' });
+  const question = page.getByRole('main').locator('details').filter({ has: page.locator('summary').getByText('Do I need dMAT for APS?', { exact: true }) });
+  await question.locator('summary').click();
+  await expect(question).toHaveAttribute('open', '');
+  const answer = question.locator(':scope > div');
   await expect(answer).toContainText('both JEE Main and JEE Advanced');
   await expect(answer).toContainText('Last reviewed 29 November 2026');
   await expect(answer.getByRole('link', { name: 'APS India: dMAT rules' })).toBeVisible();

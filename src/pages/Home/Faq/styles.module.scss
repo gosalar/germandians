@@ -34,6 +34,10 @@
   font-weight: 700;
 }
 
+.seeAll {
+  @include m.touch-area;
+}
+
 .questions {
   display: flex;
   flex-direction: column;

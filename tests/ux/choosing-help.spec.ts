@@ -73,8 +73,8 @@ test('choosing-help loads cleanly with metadata, social preview image and Home c
     '/#contact',
   );
   await page.getByRole('main').getByRole('link', { name: 'Get my profile reviewed', exact: true }).click();
-  await expect(page).toHaveURL(/\/#contact-form$/);
-  await expect(page.locator('#contact-form')).toBeInViewport();
+  await expect(page).toHaveURL(/\/#contact$/);
+  await expect(page.locator('#contact')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -198,16 +198,21 @@ test('Home sections retain the exact shared wording after constant extraction', 
   await page.goto('/faq');
   await ready(page);
   const faq = page.getByRole('main');
-  await faq.getByRole('button', { name: 'Can you guarantee admission?' }).click();
-  await expect(faq).toContainText(ADMISSION_DECISION);
-  await faq.getByRole('button', { name: 'When do I get the terms in writing?' }).click();
-  await expect(faq).toContainText(feeQuoteText(isEndpoint ? 'Test quote' : ''));
-  await expect(faq).toContainText(QUOTE_TOPICS.lead);
-  await faq.getByRole('button', { name: 'What if I’m not admitted, or my visa is refused?' }).click();
-  await expect(faq).toContainText(SETBACKS_POLICY);
-  await faq.getByRole('button', { name: 'Do you help with funding?' }).click();
-  await expect(faq).toContainText(EXTERNAL_COSTS_GUIDE_LEAD);
-  await expect(faq).toContainText(EXTERNAL_COSTS_SEPARATE);
+  // Each /faq question is a native <details>; opening it shows its answer.
+  const open = async (question: string) => {
+    const item = faq.locator('details').filter({ has: page.locator('summary').getByText(question, { exact: true }) });
+    await item.locator('summary').click();
+    await expect(item).toHaveAttribute('open', '');
+    return item;
+  };
+  await expect(await open('Can you guarantee admission?')).toContainText(ADMISSION_DECISION);
+  const quote = await open('When do I get the terms in writing?');
+  await expect(quote).toContainText(feeQuoteText(isEndpoint ? 'Test quote' : ''));
+  await expect(quote).toContainText(QUOTE_TOPICS.lead);
+  await expect(await open('What if I’m not admitted, or my visa is refused?')).toContainText(SETBACKS_POLICY);
+  const funding = await open('Do you help with funding?');
+  await expect(funding).toContainText(EXTERNAL_COSTS_GUIDE_LEAD);
+  await expect(funding).toContainText(EXTERNAL_COSTS_SEPARATE);
 });
 
 test('keyboard navigation, focus visibility, print view and axe audit pass cleanly', async ({ page }) => {

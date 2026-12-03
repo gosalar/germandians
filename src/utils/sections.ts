@@ -1,4 +1,4 @@
-/** In-page anchors. All are on the home page except the German lessons form, on Learn German. */
+/** In-page anchors. All are on the home page except the German lessons form, on Learn German, and the team, on About. */
 export const SECTIONS = {
   top: 'top',
   fees: 'fees',
@@ -13,4 +13,6 @@ export const SECTIONS = {
   contactForm: 'contact-form',
   mentors: 'why',
   sop: 'sop',
+  /** The team section on About, rendered while `TEAM` has entries. */
+  aboutTeam: 'about-team',
 } as const;

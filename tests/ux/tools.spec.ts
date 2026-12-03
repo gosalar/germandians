@@ -32,6 +32,7 @@ for (const width of [1219, 1220, 1221]) {
     for (const name of ['Before you apply', 'While you apply', 'After admission']) {
       await expect(header.getByRole('group', { name, exact: true })).toBeVisible();
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await toggle.press('Escape');
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -44,3 +45,20 @@ for (const width of [1219, 1220, 1221]) {
     await expect(page.locator('#contact').getByText('Your profile review is free.', { exact: false })).toBeInViewport();
   });
 }
+
+test('a link below the open free tools list in the phone menu opens its page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+  const header = page.locator('nav').filter({ has: page.getByRole('link', { name: 'Germandians', exact: true }) }).first();
+  await header.getByRole('button', { name: 'Menu', exact: true }).click();
+  const toggle = header.getByRole('button', { name: 'Free tools menu' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(header.getByRole('group', { name: 'After admission', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // The open list sits in the menu's flow above this link: the press must not collapse it and move the link away.
+  await header.getByRole('link', { name: 'Requirements guide', exact: true }).click();
+  await expect(page).toHaveURL(/\/requirements$/);
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveAttribute('aria-expanded', 'false');
+});

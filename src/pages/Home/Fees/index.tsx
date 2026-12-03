@@ -1,7 +1,8 @@
 import { Button } from '@mantine/core';
 import { Link } from 'react-router';
 
-import { ROUTES, SECTIONS, hashLink } from '@/utils/constants';
+import { PROFILE_REVIEW_CTA, ROUTES, SECTIONS, hashLink } from '@/utils/constants';
+import { FAQ_SECTIONS } from '@/utils/faqSections';
 import { requirementsHref } from '@/utils/requirements/topics';
 import { siteConfig } from '@/utils/siteConfig';
 
@@ -27,7 +28,7 @@ export default function Fees() {
         <div className={styles.actions}>
           <ul className={styles.links}>
             <li>
-              <Link to={`${ROUTES.faq}#written-quote`} className={styles.link}>
+              <Link to={`${ROUTES.faq}${hashLink(FAQ_SECTIONS.writtenQuote)}`} className={styles.link}>
                 <span>{FEES_COPY.quoteLink}</span>
                 <span aria-hidden="true" className={styles.linkArrow}>→</span>
               </Link>
@@ -48,7 +49,7 @@ export default function Fees() {
 
           <div className={styles.ctas}>
             <Button component="a" href={hashLink(SECTIONS.contact)} variant="yellow-dark" size="lg">
-              Get my free profile review
+              {PROFILE_REVIEW_CTA}
             </Button>
             <Button component={Link} to={ROUTES.check} variant="ring-dark" size="lg">
               Free German grade check

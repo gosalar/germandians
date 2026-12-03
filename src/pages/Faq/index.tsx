@@ -1,12 +1,11 @@
-import { Accordion, Button } from '@mantine/core';
-import { useMounted } from '@mantine/hooks';
+import { Button } from '@mantine/core';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import HomeSectionLink from '@/components/HomeSectionLink';
 import PageHeader from '@/components/PageHeader';
 import { useSettleHashScroll } from '@/hooks/useSettleHashScroll';
-import { CONTACT, DESTINATIONS, PROFILE_REVIEW_INTRO, ROUTES, SECTIONS, destinationHref } from '@/utils/constants';
+import { CONTACT, DESTINATIONS, PROFILE_REVIEW_CTA, PROFILE_REVIEW_INTRO, ROUTES, SECTIONS, destinationHref } from '@/utils/constants';
 import { FAQ_SECTIONS } from '@/utils/faqSections';
 
 import Answer from './Answer';
@@ -15,18 +14,20 @@ import styles from './styles.module.scss';
 
 export default function Faq() {
   const { hash } = useLocation();
-  const mounted = useMounted();
   useSettleHashScroll();
 
+  // Hashes are not sent to the server, so the prerendered page has every answer closed. After mount, a
+  // link to the written quote opens that answer and leaves any other open answers as they are.
   useEffect(() => {
-    if (!mounted) return;
     const id = hash.slice(1);
     if (id === FAQ_SECTIONS.writtenQuote) {
-      document.getElementById(id)?.querySelector('button')?.focus({ preventScroll: true });
+      const question = document.getElementById(id);
+      if (question instanceof HTMLDetailsElement) question.open = true;
+      question?.querySelector('summary')?.focus({ preventScroll: true });
     } else if (FAQ_GROUPS.some((group) => group.id === id)) {
       document.getElementById(id)?.focus({ preventScroll: true });
     }
-  }, [hash, mounted]);
+  }, [hash]);
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -55,32 +56,33 @@ export default function Faq() {
           </div>
 
           <div className={styles.groups}>
-            {FAQ_GROUPS.map((group) => {
-              // Hashes are not sent to the server. Keep prerendering and first hydration closed.
-              const openQuote = mounted && group.id === FAQ_SECTIONS.fees && hash === `#${FAQ_SECTIONS.writtenQuote}`;
-              return (
-                <section key={group.id} aria-labelledby={group.id} className={styles.group}>
-                  <h2 id={group.id} tabIndex={-1} className={styles.groupTitle}>{group.title}</h2>
-                  {group.note ? (
-                    <p className={styles.groupNote}>
-                      {group.note.text}{' '}
-                      <Link to={ROUTES.requirements} className={styles.inlineLink}>
-                        {group.note.link}
-                      </Link>
-                      .
-                    </p>
-                  ) : null}
-                  <Accordion key={openQuote ? 'quote-open' : 'default'} multiple order={3} defaultValue={openQuote ? [FAQ_SECTIONS.writtenQuote] : []}>
-                    {group.questions.map((item) => (
-                      <Accordion.Item key={item.id} id={item.id === FAQ_SECTIONS.writtenQuote ? item.id : undefined} value={item.id}>
-                        <Accordion.Control>{item.q}</Accordion.Control>
-                        <Accordion.Panel><Answer content={item.a} /></Accordion.Panel>
-                      </Accordion.Item>
-                    ))}
-                  </Accordion>
-                </section>
-              );
-            })}
+            {FAQ_GROUPS.map((group) => (
+              <section key={group.id} aria-labelledby={group.id} className={styles.group}>
+                <h2 id={group.id} tabIndex={-1} className={styles.groupTitle}>{group.title}</h2>
+                {group.note ? (
+                  <p className={styles.groupNote}>
+                    {group.note.text}{' '}
+                    <Link to={ROUTES.requirements} className={styles.inlineLink}>
+                      {group.note.link}
+                    </Link>
+                    .
+                  </p>
+                ) : null}
+                {/* Native disclosures, as in the requirements guide: every answer is in the page's HTML
+                    and opens without JavaScript, and opening one leaves the others as they are. */}
+                <div className={styles.questions}>
+                  {group.questions.map((item) => (
+                    <details key={item.id} id={item.id === FAQ_SECTIONS.writtenQuote ? item.id : undefined} className={styles.question}>
+                      <summary className={styles.questionSummary}>
+                        <span>{item.q}</span>
+                        <span aria-hidden="true" className={styles.questionIcon} />
+                      </summary>
+                      <Answer content={item.a} />
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
         </div>
       </section>
@@ -91,7 +93,7 @@ export default function Faq() {
             <p>{PROFILE_REVIEW_INTRO}</p>
           </div>
           <Button component={HomeSectionLink} href={destinationHref(DESTINATIONS.contact)} variant="yellow-dark" size="lg">
-            Get my free profile review
+            {PROFILE_REVIEW_CTA}
           </Button>
         </div>
       </section>

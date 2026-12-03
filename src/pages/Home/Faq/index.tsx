@@ -2,10 +2,15 @@ import { Accordion } from '@mantine/core';
 import { Link } from 'react-router';
 
 import Answer from '@/pages/Faq/Answer';
-import { FEATURED_FAQ } from '@/pages/Faq/data';
+import { FAQ_GROUPS, FEATURED_FAQ } from '@/pages/Faq/data';
 import { CONTACT, ROUTES, SECTIONS } from '@/utils/constants';
 
 import styles from './styles.module.scss';
+
+/** Link to a question's group on /faq only when the group holds more than that question. */
+function groupHasMore(groupId: string) {
+  return (FAQ_GROUPS.find((group) => group.id === groupId)?.questions.length ?? 0) > 1;
+}
 
 export default function Faq() {
   return (
@@ -29,13 +34,15 @@ export default function Faq() {
                 <Accordion.Control>{item.q}</Accordion.Control>
                 <Accordion.Panel>
                   <Answer content={item.a}>
-                    <p><Link to={{ pathname: ROUTES.faq, hash: `#${item.group}` }}>More in the full FAQ: {item.groupTitle}</Link></p>
+                    {groupHasMore(item.group) ? (
+                      <p><Link to={{ pathname: ROUTES.faq, hash: `#${item.group}` }}>More in the full FAQ: {item.groupTitle}</Link></p>
+                    ) : null}
                   </Answer>
                 </Accordion.Panel>
               </Accordion.Item>
             ))}
           </Accordion>
-          <Link to={ROUTES.faq} className={styles.inlineLink}>See all FAQs</Link>
+          <Link to={ROUTES.faq} className={`${styles.inlineLink} ${styles.seeAll}`}>See all FAQs</Link>
         </div>
       </div>
     </section>

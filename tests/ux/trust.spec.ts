@@ -83,6 +83,8 @@ test('the real case is separate from the short comparison and claims no cause', 
   await expect(sop.getByRole('heading', { name: 'After' })).toBeVisible();
   await expect(sop.getByRole('heading', { name: 'Grades weren’t the whole story' })).toBeVisible();
   await expect(sop).toContainText('These outcomes don’t tell us why either decision was made.');
+  await expect(sop).toContainText('Two students applied to the same German technical university in the Winter 2025 cycle.');
+  await expect(sop).not.toContainText(/same programme|declined|withheld|permission|anonymous/i);
   await expect(sop).toContainText('Applicant B · Mentored by Germandians');
   await expect(sop).toContainText('You approve the final version.');
   await expect(sop.getByText('Not admitted', { exact: true })).toBeVisible();
@@ -122,7 +124,7 @@ test('housing help names temporary stays with its availability limit beside the 
   await expect(section).toContainText('city registration');
   await page.goto('/faq');
   const faq = page.getByRole('main');
-  await faq.getByRole('button', { name: 'What help do you give with housing and settling in?' }).click();
+  await faq.locator('summary').getByText('What help do you give with housing and settling in?', { exact: true }).click();
   for (const terms of [HOUSING_AVAILABILITY, COMPLIMENTARY]) await expect(faq).toContainText(terms);
 });
 
@@ -131,48 +133,44 @@ test('the full FAQ groups fifteen questions, opens each on its own and works by 
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
   const faq = page.getByRole('main');
   await expect(faq.getByRole('heading', { level: 2 })).toHaveText(['Profile review', 'The service', 'Fees and terms', 'Requirements', 'Get your profile reviewed']);
-  const questions = faq.getByRole('button');
+  // Each question is a native disclosure, closed until the visitor opens it.
+  const questions = faq.locator('details');
   await expect(questions).toHaveCount(15);
-  // Every question points at its own answer panel, and the panel is named by its question.
-  const links = await questions.evaluateAll((buttons) =>
-    buttons.map((button) => {
-      const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
-      return Boolean(panel) && !/\s/.test(button.id) && panel?.getAttribute('aria-labelledby') === button.id;
-    }),
-  );
-  expect(links).toEqual(Array(15).fill(true));
-  for (const question of await questions.all()) await expect(question).toHaveAttribute('aria-expanded', 'false');
-  const guarantee = faq.getByRole('button', { name: 'Can you guarantee admission?' });
-  await guarantee.click();
+  for (const question of await questions.all()) await expect(question).not.toHaveAttribute('open');
+  const question = (name: string) => questions.filter({ has: page.locator('summary').getByText(name, { exact: true }) });
+  const open = async (name: string) => question(name).locator('summary').click();
+  const guarantee = question('Can you guarantee admission?');
+  await open('Can you guarantee admission?');
+  await expect(guarantee).toHaveAttribute('open');
   await expect(faq).toContainText('Universities make every admission decision themselves.');
 
   // Keyboard: Enter opens one answer and leaves the others as they were.
-  const backlogs = faq.getByRole('button', { name: 'Can I apply with backlogs?' });
-  await backlogs.focus();
+  const backlogs = question('Can I apply with backlogs?');
+  await backlogs.locator('summary').focus();
   await page.keyboard.press('Enter');
-  await expect(backlogs).toHaveAttribute('aria-expanded', 'true');
-  await expect(guarantee).toHaveAttribute('aria-expanded', 'true');
+  await expect(backlogs).toHaveAttribute('open');
+  await expect(guarantee).toHaveAttribute('open');
   await expect(faq).toContainText('whether it accepts a degree with exams still to clear');
   await page.keyboard.press('Enter');
-  await expect(backlogs).toHaveAttribute('aria-expanded', 'false');
+  await expect(backlogs).not.toHaveAttribute('open');
 
   // Requirement answers stay programme-specific; none states a general rule.
   for (const name of ['Can I apply with backlogs?', 'Is a three-year bachelor’s degree enough?', 'Does a gap year matter?', 'Which language certificate do I need?']) {
-    await faq.getByRole('button', { name }).click();
+    await open(name);
   }
   await expect(faq.getByText('That depends on the programme', { exact: false })).toHaveCount(4);
 
   // Payment edge cases and partial support point to the quote, in the fee section's words.
-  await faq.getByRole('button', { name: 'What if I’m not admitted, or my visa is refused?' }).click();
+  await open('What if I’m not admitted, or my visa is refused?');
   await expect(faq).toContainText('an unsuccessful intake, a visa refusal or a funding failure');
   await expect(faq).toContainText('No admission means no service fee under our standard arrangement.');
-  await faq.getByRole('button', { name: 'Is this right for my degree and stage?' }).click();
+  await open('Is this right for my degree and stage?');
   await expect(faq).toContainText('your written quote states what partial support includes');
-  await faq.getByRole('button', { name: 'Are you connected to any university?' }).click();
+  await open('Are you connected to any university?');
   await expect(faq).toContainText('none of them pay us');
 
   // Funding and degree answers point to their topic in the requirements guide.
-  await faq.getByRole('button', { name: 'Do you help with funding?' }).click();
+  await open('Do you help with funding?');
   await expect(faq.getByRole('link', { name: 'Costs in the requirements guide' })).toHaveAttribute('href', '/requirements#costs');
   await expect(faq.getByRole('link', { name: 'Your degree', exact: true })).toHaveAttribute('href', '/requirements#degree');
   await expect(faq.getByRole('link', { name: 'Subject match and credits', exact: true })).toHaveAttribute('href', '/requirements#subject-credits');

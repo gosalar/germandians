@@ -33,11 +33,16 @@
   margin: 0;
   list-style: none;
 
+  // On touch screens each link is itself 44px tall, so wrapped rows keep their targets apart. An
+  // overlaid touch area would reach into the row above or below.
   a {
     display: inline-flex;
     align-items: center;
     font-weight: 700;
-    @include m.touch-area;
+
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
   }
 }
 
@@ -73,6 +78,69 @@
   line-height: 1.5;
   color: t.$ink-soft;
   text-wrap: pretty;
+}
+
+// Each question is a native <details>, so it opens without JavaScript. The rows keep the look of the
+// themed accordion on Home: navy rules, and a navy box whose + turns to × when the answer is open.
+.questions {
+  border-bottom: 2px solid t.$navy;
+}
+
+.question {
+  border-top: 2px solid t.$navy;
+}
+
+.questionSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 20px 0;
+  cursor: pointer;
+  list-style: none;
+  color: t.$navy;
+  font-family: t.$font-body;
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: pretty;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid t.$navy;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.questionIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: t.$navy;
+  color: t.$yellow;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+
+  &::before {
+    content: '+';
+  }
+
+  [open] > .questionSummary > & {
+    transform: rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.25s;
+  }
 }
 
 .answerBlock {
@@ -124,7 +192,7 @@
 .reviewInner {
   @include m.container;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 24px;
@@ -132,6 +200,9 @@
 
 .reviewCopy {
   max-width: 52ch;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 
   h2 {
     @include m.sub-heading;

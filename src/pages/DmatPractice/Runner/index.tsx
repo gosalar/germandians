@@ -94,7 +94,8 @@ function TopBarContent({
       <div className={styles.topActions}>
         {!practice && <Button variant="ring-dark" size="nav" onClick={onOpenEnd}>{endLabel}</Button>}
         {!sampler && hasNextPracticeSection && <Button variant="ring-dark" size="nav" onClick={onEndSection}>{RUNNER_COPY.nextSection}</Button>}
-        <Button variant="ring-dark" size="nav" onClick={() => practice && !sampler ? onStopEarly() : onOpenLeave()}>
+        {/* Untimed practice, the sampler included, ends at once; only a timed test asks first. */}
+        <Button variant="ring-dark" size="nav" onClick={() => practice ? onStopEarly() : onOpenLeave()}>
           {sampler ? RUNNER_COPY.sampler.leave : practice ? RUNNER_COPY.finish : RUNNER_COPY.leave}
         </Button>
       </div>
@@ -192,7 +193,8 @@ function RunnerBody({
           <PassageTask key={item.id} passage={item} answers={session.answers} mode="answer" onAnswer={onAnswer} checked={practice ? session.checked : undefined} onCheck={practice ? onCheck : undefined} immersive />
         ) : (
           <div className={styles.coreTask}>
-            <h2 className={practice ? styles.srOnly : styles.taskTitle}>{RUNNER_COPY.position(false, position + 1, items.length)}</h2>
+            {/* Each sampler section holds one task, so the sampler's own count matches "Question n of 3" on screen. */}
+            <h2 className={practice ? styles.srOnly : styles.taskTitle}>{samplerProgress ?? RUNNER_COPY.position(false, position + 1, items.length)}</h2>
             <TaskView key={item.id} task={item} answer={session.answers[item.id]} mode={practice && checked ? 'review' : 'answer'} onAnswer={(answer) => onAnswer(item.id, answer)} />
             {section === 'figures' && <p className={styles.accessNote}>{RUNNER_COPY.figuresAccess}</p>}
             {session.sampler && checked && <div ref={explanation} tabIndex={-1} className={styles.practiceActions}>

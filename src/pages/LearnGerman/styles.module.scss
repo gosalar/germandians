@@ -3,7 +3,7 @@
 
 .communityNote {
   @include m.container;
-  padding-block: 22px;
+  padding: 22px clamp(20px, 5vw, 72px);
   text-align: center;
 }
 

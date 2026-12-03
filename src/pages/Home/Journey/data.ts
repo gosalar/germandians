@@ -2,7 +2,7 @@ import { DMAT, HOUSING, SOURCES, VPD, type OfficialSource } from '@/utils/applic
 import { ARRIVAL_SUPPORT } from '@/utils/constants';
 
 export const JOURNEY_COPY = {
-  lede: 'Four stages that overlap. The seven months below are one example of how they can fit together, not a fixed duration.',
+  lede: 'Four stages that overlap. The month-by-month timeline below is one example of how they can fit together, not a fixed duration.',
   sources: 'Official sources for these stages',
   explorer: 'Each month has a main focus, shown by its colour. Work from the other stages runs alongside it, and your programme deadlines set the real dates.',
   work: 'What we work on',
@@ -10,7 +10,7 @@ export const JOURNEY_COPY = {
 } as const;
 
 /** Sources for the facts the stage cards mention, in card order. */
-export const STAGE_SOURCES = [SOURCES.dmat, SOURCES.vpd, SOURCES.visa];
+export const STAGE_SOURCES = [SOURCES.dmat, SOURCES.visa];
 
 export interface Phase {
   n: number;

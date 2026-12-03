@@ -76,6 +76,7 @@
 }
 
 .draftLabel {
+  margin: 0;
   @include m.label-font(700, 16px);
 }
 

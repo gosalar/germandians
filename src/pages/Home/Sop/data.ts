@@ -5,8 +5,8 @@ export const SOP_COPY = {
   after: 'An SOP shaped with your mentor around your actual projects, choices, and the programme. You approve the final version.',
   plannerLink: 'Plan your own SOP',
   caseTitle: 'Grades weren’t the whole story',
-  caseBody: 'Two students applied to the same German university in the Winter 2025 cycle. Germandians helped one of them plan their application and revise their Statement of Purpose.',
-  caseNote: 'Two real applicants, kept anonymous. These outcomes don’t tell us why either decision was made.',
+  caseBody: 'Two students applied to the same German technical university in the Winter 2025 cycle. Germandians helped one of them plan their application and revise their Statement of Purpose.',
+  caseNote: 'Both are real applicants. These outcomes don’t tell us why either decision was made.',
 } as const;
 
 export const APPLICANTS = [

@@ -15,8 +15,12 @@ export default function ToolsNav({ mobile = false, onSelect }: { mobile?: boolea
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
+  // The inline panel floats over the page, so an outside press can close it at once, as the other
+  // header groups do. In the phone menu the panel sits in the page flow: collapsing it on press would
+  // move the links below it out from under the finger, so it stays open until a link is chosen or
+  // the menu closes.
   useWindowEvent('pointerdown', (event) => {
-    if (open && !root.current?.contains(event.target as Node)) setOpenedOn(null);
+    if (!mobile && open && !root.current?.contains(event.target as Node)) setOpenedOn(null);
   });
 
   const select = () => {

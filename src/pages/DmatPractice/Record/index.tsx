@@ -175,7 +175,7 @@ export default function Record({
         <div className={styles.another}>
           <Confirmation trigger={copy.another} copy={copy.confirm} onConfirm={onStartAnother} variant="yellow" />
           {session.sampler && onChooseFullMock &&
-            <Confirmation trigger={copy.chooseFullMock} copy={copy.confirm} onConfirm={onChooseFullMock} />}
+            <Confirmation trigger={copy.chooseFullMock} copy={copy.confirmFullMock} onConfirm={onChooseFullMock} />}
         </div>
       </ContentContainer>
     </section>

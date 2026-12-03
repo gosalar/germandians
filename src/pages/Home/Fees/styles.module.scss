@@ -38,8 +38,13 @@
   align-self: center;
 }
 
+// The links and buttons keep the copy's 22px rhythm (plus the buttons' 10px margin), as when they sat inside it.
 .actions {
   grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
 }
 
 .title {

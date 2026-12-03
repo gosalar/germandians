@@ -1,15 +1,16 @@
 @use '@/utils/styles/tokens' as t;
 @use '@/utils/styles/mixins' as m;
 
+// Padding on the band, the 1240px measure on the inner wrapper, as on the other Home sections.
 .section {
   background: t.$yellow;
   color: t.$navy;
+  padding-block: clamp(24px, 4vw, 48px);
+  padding-inline: clamp(20px, 5vw, 72px);
 }
 
 .inner {
   @include m.container;
-  padding-block: clamp(24px, 4vw, 48px);
-  padding-inline: clamp(20px, 5vw, 72px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

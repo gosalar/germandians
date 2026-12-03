@@ -157,6 +157,8 @@ test('the sampler checks each Core question without a clock and keeps the three-
   await expect(page.getByRole('radio', { name: 'Try 3 questions', exact: true })).toBeChecked();
   await button(page, 'Start 3 questions').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Figure Sequences' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Question 1 of 3', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: /^Task \d+ of \d+$/ })).toHaveCount(0);
   await expect(page.getByRole('timer')).toHaveCount(0);
   await expect(button(page, 'Check answer')).toBeDisabled();
   const figure = readSampler<FigureTask>('figures');
@@ -174,6 +176,7 @@ test('the sampler checks each Core question without a clock and keeps the three-
   await button(page, 'Next question').click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Mathematical Equations' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Question 2 of 3', exact: true })).toHaveCount(1);
   const equation = readSampler<EquationTask>('equations');
   for (const [letter, value] of Object.entries(equation.solution)) {
     await page.getByRole('textbox', { name: `${letter} =`, exact: true }).fill(String(value));
@@ -183,6 +186,7 @@ test('the sampler checks each Core question without a clock and keeps the three-
   await button(page, 'Next question').click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Latin Squares' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 2, name: 'Question 3 of 3', exact: true })).toHaveCount(1);
   const square = readSampler<LatinTask>('latin');
   await selectByKeyboard(page.getByRole('radiogroup', { name: 'Which letter replaces the question mark?' })
     .getByRole('radio', { name: square.answer, exact: true }));
@@ -194,9 +198,24 @@ test('the sampler checks each Core question without a clock and keeps the three-
   await expect(page.getByText('1 of 1', { exact: true })).toHaveCount(3);
   await expectNoSidewaysScroll(page);
   await button(page, 'Choose a full mock').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Discard and start another', exact: true }).click();
+  const choose = page.getByRole('dialog', { name: 'Choose a full mock?' });
+  await expect(choose).toHaveAccessibleDescription(
+    'This deletes your 3-question record from this browser. You then choose a mock and start it on the practice slip.',
+  );
+  await choose.getByRole('button', { name: 'Discard and choose a mock', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Full mock', exact: true })).toBeChecked();
   await expect(button(page, 'Start the full mock')).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+});
+
+test('leaving the sampler goes straight to its record without the timed test warning', async ({ page }) => {
+  await button(page, 'Start 3 questions').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Figure Sequences' })).toBeFocused();
+  await button(page, 'Leave the sampler').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice record' })).toBeFocused();
+  await expect(page.getByText('Try 3 questions', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 of 1', { exact: true })).toHaveCount(3);
 });
 
 test('a test screen that fails to load offers Try again, which loads it', async ({ page }) => {

@@ -78,7 +78,8 @@ export const PAGE_REGISTRY = [
     shell: 'site',
     prerender: true,
     sitemap: true,
-    sections: [SECTIONS.top],
+    // The team section renders while `TEAM` in src/pages/About/data.ts has entries; drop it here if that list empties.
+    sections: [SECTIONS.top, SECTIONS.aboutTeam],
   },
   {
     key: 'community',

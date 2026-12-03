@@ -4,6 +4,7 @@ import { UX_ENDPOINTS } from './endpoints';
 
 const CHARGES = 'Additional charges may apply.';
 const CERTIFICATE = 'We do not provide a certificate for these lessons.';
+const LANGUAGES = 'Ask us whether we can teach in your language.';
 
 async function ready(page: Page) {
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
@@ -23,6 +24,11 @@ test('home sections lead to team profiles, the community and German lessons', as
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(visit.heading);
     await expect(page.getByRole('main')).toHaveCount(1);
   }
+  // The mentors link lands on the team section, which the About registry entry lists.
+  await page.goto('/');
+  await ready(page);
+  await page.locator('#why').getByRole('link', { name: 'Meet the mentors', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Meet the team' })).toBeInViewport();
 });
 
 test('joining the WhatsApp community is the first section and is linked below the unchanged flashcards', async ({ page }) => {
@@ -115,8 +121,9 @@ for (const path of ['/about', '/community', '/learn-german']) for (const suffix 
     await expect(nav.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toHaveAttribute('href', '/#contact');
     await expect(nav.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute('href', '/#contact');
     await page.getByRole('main').getByRole('link', { name: 'Get my profile reviewed', exact: true }).first().click();
-    await expect(page).toHaveURL(/\/#contact-form$/);
-    await expect(page.locator('#contact-form')).toBeInViewport();
+    // Profile-review links land on the introduction above the form.
+    await expect(page).toHaveURL(/\/#contact$/);
+    await expect(page.locator('#contact')).toBeInViewport();
   });
 }
 
@@ -180,7 +187,10 @@ test('the phone menu lists the group under its label and closes after navigation
 test('German lessons have their own form, with the terms beside it, sent as a lessons enquiry', async ({ page }) => {
   await page.goto('/');
   const intro = page.locator('#learn-german');
-  await expect(intro).toContainText('Lessons are separate from admissions mentoring.');
+  await expect(intro).toContainText('Learn with explanations in your own language.');
+  await expect(intro).toContainText('German lessons are separate from our admissions service.');
+  for (const terms of [LANGUAGES, CHARGES, CERTIFICATE]) await expect(intro.getByText(terms, { exact: true })).toBeVisible();
+  await expect(intro.getByRole('heading', { level: 2 })).not.toHaveText('Explore German lessons');
   await expect(intro.getByRole('link', { name: 'Explore German lessons' })).toHaveAttribute('href', '/learn-german');
 
   // The lessons enquiry goes to the German lessons sheet; the admissions sheet never sees it.

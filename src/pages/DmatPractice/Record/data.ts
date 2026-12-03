@@ -32,6 +32,12 @@ export const RECORD_COPY = {
     cancel: 'Keep this record',
     accept: 'Discard and start another',
   },
+  confirmFullMock: {
+    title: 'Choose a full mock?',
+    description: 'This deletes your 3-question record from this browser. You then choose a mock and start it on the practice slip.',
+    cancel: 'Keep this record',
+    accept: 'Discard and choose a mock',
+  },
 } as const;
 
 export const STAMP_COPY = {
