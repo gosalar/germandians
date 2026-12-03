@@ -228,3 +228,91 @@
 .menuCta {
   margin-top: 12px;
 }
+
+.toolsNav {
+  position: relative;
+
+  &[data-mobile='true'] {
+    border-bottom: 1px solid t.$line;
+
+    .toolsTrigger {
+      justify-content: space-between;
+    }
+
+    .toolsPanel {
+      position: static;
+      grid-template-columns: 1fr;
+      box-shadow: none;
+      margin-bottom: 12px;
+    }
+
+    .groupLink {
+      min-height: 44px;
+    }
+  }
+}
+
+.toolsTrigger {
+  display: flex;
+  align-items: center;
+}
+
+.toolsToggle {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  @include m.touch-area;
+
+  .toolsNav[data-mobile='true'] & {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  &:hover {
+    background: t.$khaki;
+  }
+}
+
+.toolsPanel {
+  @extend .groupPanel;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  width: max-content;
+  max-width: 100%;
+  padding: 12px;
+
+  .toolsNav[data-mobile='false'] & {
+    max-width: calc(100vw - 32px);
+  }
+
+  .toolsNav[data-mobile='true'] & {
+    width: 100%;
+  }
+
+  > a {
+    grid-column: 1 / -1;
+    border-top: 1px solid t.$line;
+  }
+}
+
+.toolsGroup {
+  ul {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+
+  .groupLink {
+    display: flex;
+    align-items: center;
+    padding: 8px 6px;
+  }
+}

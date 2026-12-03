@@ -1,0 +1,127 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+.page {
+  @include m.container;
+  @include m.section-padding;
+}
+
+.stageLinks,
+.guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+
+  a {
+    @include m.touch-area;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+}
+
+.section {
+  margin-block-start: clamp(28px, 5vw, 60px);
+  scroll-margin-top: 100px;
+
+  h2 {
+    @include m.sub-heading;
+    font-size: clamp(24px, 4vw, 38px);
+    margin: 0 0 16px;
+  }
+}
+
+.cards,
+.guides {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+
+  @include m.from(t.$bp-stages-2) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include m.from(t.$bp-nav) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  min-width: 0;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    padding: clamp(16px, 3vw, 24px);
+    text-decoration: none;
+    color: t.$navy;
+    background: t.$paper;
+    border: 2px solid t.$navy;
+    border-radius: 12px;
+
+    &[data-featured='true'] {
+      background: t.$khaki;
+      box-shadow: 4px 4px 0 t.$navy;
+    }
+
+    &:hover .action {
+      text-decoration: underline;
+    }
+  }
+
+  h3 {
+    @include m.sub-heading;
+    font-size: 22px;
+    margin: 0 0 8px;
+  }
+
+  p {
+    margin: 0 0 16px;
+  }
+}
+
+.tag {
+  @include m.label-font(700, 15px);
+  background: t.$navy;
+  color: t.$yellow;
+  border-radius: 12px;
+  padding: 3px 9px;
+  margin-bottom: 10px;
+}
+
+.action {
+  margin-top: auto;
+  font-weight: 700;
+}
+
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: clamp(32px, 6vw, 68px);
+  padding: clamp(20px, 4vw, 44px);
+  background: t.$navy;
+  color: t.$paper;
+  border-radius: 12px;
+
+  h2 {
+    @include m.sub-heading;
+    font-size: clamp(26px, 3vw, 38px);
+    margin: 0 0 8px;
+  }
+
+  p {
+    margin: 0;
+  }
+}

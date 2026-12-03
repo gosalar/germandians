@@ -1,6 +1,6 @@
-import { ENDED_BY } from './session.ts';
+import { ENDED_BY, SAMPLER_TASKS } from './session.ts';
 import type { Session } from './session';
-import { FIGURE_BANK_REVISIONS, LEGACY_FIGURE_BANK_REVISION, LETTERS, MODES, SECTION_IDS, TEXT_SIZES } from './types.ts';
+import { CORE_SUBTESTS, FIGURE_BANK_REVISIONS, LEGACY_FIGURE_BANK_REVISION, LETTERS, MODES, SECTION_IDS, TEXT_SIZES } from './types.ts';
 
 /**
  * The browser-storage entry the practice page keeps for a running or waiting test, so a reload does not
@@ -42,20 +42,28 @@ function validSession(value: unknown, maxMock?: number): value is Session {
     !nullableNumber(value.shownAt) || typeof value.returning !== 'boolean' ||
     !(value.practiceTag === null || typeof value.practiceTag === 'string') ||
     !(value.practiceIds === undefined || value.practiceIds === null || (strings(value.practiceIds) && value.practiceIds.length > 0)) ||
+    !(value.sampler === undefined || value.sampler === true) ||
     !strings(value.marked) || !strings(value.checked) || !object(value.answers) ||
     !Object.values(value.answers).every(validAnswer) || !object(value.position) ||
     !Object.entries(value.position).every(([key, entry]) => oneOf(key, SECTION_IDS) && integer(entry)) ||
     !object(value.timeOn) || !Object.values(value.timeOn).every(number) || !Array.isArray(value.sections)) return false;
 
   const isPractice = value.mode === 'practice';
-  const isMistakes = Array.isArray(value.practiceIds);
-  if (!isPractice && isMistakes) return false;
-  if (isPractice && !isMistakes && value.mock !== undefined) return false;
+  const filteredIds = Array.isArray(value.practiceIds) ? value.practiceIds : null;
+  const sampler = value.sampler === true;
+  if (!isPractice && filteredIds) return false;
+  if (isPractice && !filteredIds && value.mock !== undefined) return false;
+  if (sampler && (
+    !isPractice || value.mock !== undefined || value.practiceTag !== null || !filteredIds ||
+    filteredIds.length !== CORE_SUBTESTS.length || !Object.values(SAMPLER_TASKS).every((id) => filteredIds.includes(id))
+  )) return false;
   const expectedMock = isPractice ? value.mock : value.mock ?? 1;
   if (expectedMock !== undefined && !validMock(expectedMock, maxMock)) return false;
 
   const runs = value.sections;
-  if (isMistakes) {
+  if (sampler) {
+    if (runs.length !== CORE_SUBTESTS.length) return false;
+  } else if (filteredIds) {
     if (runs.length < 1 || runs.length > SECTION_IDS.length) return false;
   } else if (runs.length !== (value.mode === 'full' ? SECTION_IDS.length : 1)) {
     return false;
@@ -69,7 +77,9 @@ function validSession(value: unknown, maxMock?: number): value is Session {
     if (value.mode === 'full' && run.id !== SECTION_IDS[index]) return false;
 
     let setId: boolean;
-    if (isMistakes) {
+    if (sampler) {
+      setId = run.id === CORE_SUBTESTS[index] && run.setId === 'practice' && run.mock === undefined;
+    } else if (filteredIds) {
       if (run.mock !== undefined && !validMock(run.mock, maxMock)) return false;
       setId = run.setId === 'mock'
         ? validMock(run.mock ?? expectedMock ?? 1, maxMock)

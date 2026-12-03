@@ -101,7 +101,7 @@ test('return after the final started section expires offers the finished record'
 
 test('an entry older than seven days is removed before the start page offers it', async ({ page }) => {
   await seed(page, createSession('full', {}, now.getTime() - 8 * 24 * 60 * minute, false));
-  await expect(page.getByRole('button', { name: 'Start the full mock', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start 3 questions', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Unfinished practice', exact: true })).toHaveCount(0);
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), STORAGE_KEY)).toBeNull();
 });
@@ -258,7 +258,7 @@ test('an invalid figureRevision is rejected and an expired legacy v1 session is 
   });
   await page.reload();
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
-  await expect(page.getByRole('button', { name: 'Start the full mock', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start 3 questions', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBeNull();
 
   const expiredLegacy = createSession('full', {}, now.getTime() - 8 * 24 * 60 * minute, false);

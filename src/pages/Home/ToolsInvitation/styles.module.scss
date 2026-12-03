@@ -1,0 +1,24 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+.section {
+  background: t.$yellow;
+  color: t.$navy;
+}
+
+.inner {
+  @include m.container;
+  padding-block: clamp(24px, 4vw, 48px);
+  padding-inline: clamp(20px, 5vw, 72px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2 {
+    @include m.sub-heading;
+    font-size: clamp(27px, 4vw, 50px);
+    margin: 0;
+  }
+}

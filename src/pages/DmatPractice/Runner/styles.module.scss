@@ -34,7 +34,9 @@
 .taskTitle { @include m.label-font(600, 1em); margin: 0 0 20px; color: t.$slate; }
 .accessNote { margin: 24px auto 0; max-width: 70ch; color: t.$slate; font-size: .875em; line-height: 1.5; }
 .practiceActions { max-width: 860px; margin: 24px auto 0; }
-.bottomBar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; border-top: 2px solid t.$navy; background: t.$paper; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.bottomBar, .samplerBar { display: grid; gap: 8px; align-items: center; border-top: 2px solid t.$navy; background: t.$paper; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.bottomBar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.samplerBar { grid-template-columns: minmax(0, 1fr) auto; }
 .numbers { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding: 4px; min-width: 0; button { flex: none; padding-inline: 10px; } }
 .numberContent { display: grid; gap: 1px; }
 .numberStates { font-size: 11px; line-height: 1; min-height: 11px; }
@@ -49,4 +51,5 @@
   .bottomBar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .numbers, .practiceProgress { grid-row: 1; grid-column: 1 / -1; }
   .practiceProgress { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .samplerBar .practiceProgress { grid-column: auto; }
 }

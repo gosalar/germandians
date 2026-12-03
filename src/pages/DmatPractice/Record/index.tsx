@@ -13,6 +13,7 @@ import { minutesAndSeconds } from '../Between/time';
 import { mockName, MODE_LABELS, SECTION_LABELS } from '../data';
 import PracticeHistory from '../History';
 import Confirmation from '../Start/Confirmation';
+import { START_COPY } from '../Start/data';
 import { RECORD_COPY as copy, STAMP_COPY, TAG_LABELS } from './data';
 import { getMissedTags } from './logic';
 import SectionReview from './SectionReview';
@@ -31,12 +32,14 @@ export interface RecordProps {
   onPractiseMistakes?(): void;
   onClearHistory?(): boolean;
   onStartAnother(): void;
+  onChooseFullMock?(): void;
 }
 
 function Receipt({ session, results, stamps }: Pick<RecordProps, 'session' | 'results' | 'stamps'>) {
-  const subtitle = session.mock !== undefined && session.mode !== 'practice'
-    ? `${MODE_LABELS[session.mode].name} · ${mockName(session.mock)}`
-    : MODE_LABELS[session.mode].name;
+  const subtitle = session.sampler ? START_COPY.sampler.name
+    : session.mock !== undefined && session.mode !== 'practice'
+      ? `${MODE_LABELS[session.mode].name} · ${mockName(session.mock)}`
+      : MODE_LABELS[session.mode].name;
 
   return (
     <div className={styles.paperWrap}>
@@ -136,6 +139,7 @@ export default function Record({
   onPractiseMistakes,
   onClearHistory,
   onStartAnother,
+  onChooseFullMock,
 }: RecordProps) {
   return (
     <section className={styles.record}>
@@ -170,6 +174,8 @@ export default function Record({
       <ContentContainer width="wide">
         <div className={styles.another}>
           <Confirmation trigger={copy.another} copy={copy.confirm} onConfirm={onStartAnother} variant="yellow" />
+          {session.sampler && onChooseFullMock &&
+            <Confirmation trigger={copy.chooseFullMock} copy={copy.confirm} onConfirm={onChooseFullMock} />}
         </div>
       </ContentContainer>
     </section>

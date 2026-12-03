@@ -180,17 +180,16 @@ export default function DmatPractice() {
     heading.focus({ preventScroll: true });
   }, [screenKey]);
 
-  /** The slip's stamp gives the first section a head start. */
+  /** The slip's stamp gives the first section a head start, or all three short sampler sections. */
   const prepare = (mode: Mode, choice: StartChoice) => {
-    const [section] = sectionIdsFor(mode, choice);
+    const sections = sectionIdsFor(mode, choice);
     quietly(fetchScreen(setLoaded, 'runner'));
-    quietly(fetchRun(
-      setLoaded,
-      runKey(
+    for (const section of choice.sampler ? sections : sections.slice(0, 1)) {
+      quietly(fetchRun(setLoaded, runKey(
         { id: section, setId: setIdFor(mode, section, choice), mock: mockFor(mode, choice) },
         CURRENT_FIGURE_BANK_REVISION,
-      ),
-    ));
+      )));
+    }
   };
 
   const start = (mode: Mode, choice: StartChoice) => {
@@ -307,6 +306,10 @@ export default function DmatPractice() {
                 onPractiseMistakes={practiseMistakes}
                 onClearHistory={clearPracticeHistory}
                 onStartAnother={discard}
+                onChooseFullMock={() => {
+                  setPreset({ mode: 'full', choice: {} });
+                  discard();
+                }}
               />
             ) : pending}
           </div>

@@ -270,7 +270,7 @@ export const FEE_SECTION = {
       href: destinationHref(DESTINATIONS.fees),
     },
     {
-      label: 'Read the FAQ on Home',
+      label: 'Read the full FAQ',
       href: destinationHref(DESTINATIONS.faq),
     },
   ] satisfies readonly SectionJumpLink[],

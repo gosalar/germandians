@@ -2,16 +2,14 @@ import { useSettleHashScroll } from '@/hooks/useSettleHashScroll';
 
 import CommunityIntro from './CommunityIntro';
 import Contact from '@/components/Contact';
-import DmatIntro from './DmatIntro';
 import Faq from './Faq';
 import Fees from './Fees';
 import Hero from './Hero';
 import Housing from './Housing';
 import Journey from './Journey';
-import LearnGermanIntro from './LearnGermanIntro';
 import Mentors from './Mentors';
 import Sop from './Sop';
-import Story from './Story';
+import ToolsInvitation from './ToolsInvitation';
 
 export default function Home() {
   useSettleHashScroll();
@@ -19,17 +17,15 @@ export default function Home() {
   return (
     <main id="main-content" tabIndex={-1}>
       <Hero />
-      <Story />
       <Fees />
-      <Housing />
       <Journey />
-      <DmatIntro />
+      <Housing />
       <CommunityIntro />
-      <LearnGermanIntro />
-      <Sop />
       <Mentors />
+      <Sop />
       <Faq />
       <Contact />
+      <ToolsInvitation />
     </main>
   );
 }

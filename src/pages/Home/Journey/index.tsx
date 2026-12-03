@@ -1,5 +1,7 @@
+import { Button } from '@mantine/core';
+import { useId, useState } from 'react';
+
 import SourceNote from '@/components/SourceNote';
-import { HOUSING, SOURCES } from '@/utils/applicationFacts';
 import { SECTIONS } from '@/utils/constants';
 
 import { JOURNEY_COPY, STAGES, STAGE_SOURCES } from './data';
@@ -7,6 +9,9 @@ import MonthExplorer from './MonthExplorer';
 import styles from './styles.module.scss';
 
 export default function Journey() {
+  const [open, setOpen] = useState(false);
+  const timelineId = useId();
+
   return (
     <section id={SECTIONS.journey} data-screen-label="Journey" className={styles.section}>
       <div className={styles.container}>
@@ -16,7 +21,7 @@ export default function Journey() {
         </div>
 
         <ol className={styles.stages}>
-          {STAGES.map(({ phase, when, tag, lang }) => (
+          {STAGES.map(({ phase, when, tag, lang, description }) => (
             <li key={phase.n} className={styles.stage}>
               <div aria-hidden="true" className={styles.stageBar} style={{ background: phase.color }} />
               <div className={styles.stageMeta}>
@@ -28,16 +33,12 @@ export default function Journey() {
                 ) : null}
               </div>
               <h3 className={styles.stageTitle}>{phase.name}</h3>
-              <p className={styles.stageBody}>{phase.desc}</p>
+              <p className={styles.stageBody}>{description}</p>
             </li>
           ))}
         </ol>
 
         <div className={styles.stageNotes}>
-          <p className={styles.explorerBody}>
-            {HOUSING.preparation}
-            <SourceNote source={SOURCES.housing} />
-          </p>
           <div>
             <div className={styles.sourcesLabel}>{JOURNEY_COPY.sources}</div>
             {STAGE_SOURCES.map((source) => (
@@ -46,7 +47,20 @@ export default function Journey() {
           </div>
         </div>
 
-        <MonthExplorer />
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          aria-expanded={open}
+          aria-controls={timelineId}
+          onClick={() => setOpen(!open)}
+          className={styles.timelineToggle}
+        >
+          See an example month-by-month timeline
+        </Button>
+        <div id={timelineId} hidden={!open}>
+          {open ? <MonthExplorer /> : null}
+        </div>
       </div>
     </section>
   );

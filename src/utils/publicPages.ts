@@ -212,6 +212,28 @@ const METADATA = {
     imageTone: 'red',
     imageHighlights: ['Questions for any adviser', 'Written quote first'],
   },
+  tools: {
+    title: 'Free tools for studying in Germany | Germandians',
+    description: 'Find free tools for each stage of studying in Germany, from checking your requirements and grades to planning applications and settling in.',
+    image: 'social/tools.png',
+    imageTitle: 'Free tools for Germany',
+    imageSubtitle: 'Before you apply, while you apply and after admission',
+    imageAlt: 'Germandians: free tools for planning your studies in Germany',
+    imageKicker: 'Student tools',
+    imageTone: 'yellow',
+    imageHighlights: ['No login needed', 'Organised by stage'],
+  },
+  faq: {
+    title: 'Frequently asked questions | Germandians',
+    description: 'Answers about the free profile review, mentoring, fees, written quotes and requirements for studying in Germany.',
+    image: 'social/faq.png',
+    imageTitle: 'Questions and answers',
+    imageSubtitle: 'Profile review, mentoring, fees and requirements',
+    imageAlt: 'Germandians: frequently asked questions about mentoring and applying in Germany',
+    imageKicker: 'Student questions',
+    imageTone: 'cream',
+    imageHighlights: ['Free profile review', 'Written terms'],
+  },
 } as const satisfies Record<PageKey, Sharing>;
 
 /** Prerendering, metadata, the sitemap and social labels read this registry. */

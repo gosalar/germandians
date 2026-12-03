@@ -211,11 +211,11 @@ export const MONTHS: JourneyMonth[] = [
 
 export const TOTAL_MONTHS = MONTHS.length;
 
-/** The four stage cards above the explorer. Each shows its phase's description. */
+/** Short stage summaries above the detailed example. */
 export const STAGES = [
-  { phase: PHASES[0], when: 'From the start', tag: 'APS', lang: 'de' },
+  { phase: PHASES[0], when: 'From the start', tag: 'APS', lang: 'de', description: 'We evaluate your profile, help you apply for APS and check whether you need dMAT.' },
   // The stage title is already "Applications", so a tag here would only repeat it.
-  { phase: PHASES[1], when: 'Overlaps with Foundation', tag: null, lang: null },
-  { phase: PHASES[2], when: 'Overlaps with Applications', tag: 'Visa', lang: 'en' },
-  { phase: PHASES[3], when: 'Once you can travel', tag: 'Anmeldung', lang: 'de' },
+  { phase: PHASES[1], when: 'Overlaps with Foundation', tag: null, lang: null, description: 'We shortlist universities and work on your SOP with you, and you approve every submission.' },
+  { phase: PHASES[2], when: 'Overlaps with Applications', tag: 'Visa', lang: 'en', description: 'We help with your loan, blocked account and visa, and with looking for housing.' },
+  { phase: PHASES[3], when: 'Once you can travel', tag: 'Anmeldung', lang: 'de', description: 'We help you register in your city, open a bank account and meet seniors.' },
 ] as const;

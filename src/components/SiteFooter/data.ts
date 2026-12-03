@@ -12,6 +12,7 @@ export const FOOTER_COPY = {
 export const FOOTER_LINKS = [
   { destination: DESTINATIONS.instagram, label: 'Instagram' },
   { destination: DESTINATIONS.email, label: CONTACT.email },
+  PAGE_LINKS.tools,
   PAGE_LINKS.gradeCheck,
   PAGE_LINKS.requirements,
   PAGE_LINKS.dmat,
@@ -27,6 +28,7 @@ export const FOOTER_LINKS = [
   PAGE_LINKS.arrival,
   PAGE_LINKS.choosingHelp,
   PAGE_LINKS.parents,
+  PAGE_LINKS.faq,
   PAGE_LINKS.privacy,
   PAGE_LINKS.terms,
   { destination: DESTINATIONS.backToTop, label: 'Back to top' },

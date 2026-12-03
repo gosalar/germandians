@@ -9,6 +9,7 @@ import { DESTINATIONS, NAV_CTA, NAV_MENU, ROUTES, SECTIONS, destinationHref, has
 
 import { HEADER_COPY } from './data';
 import NavGroup from './NavGroup';
+import ToolsNav from './ToolsNav';
 import styles from './styles.module.scss';
 
 export default function SiteHeader() {
@@ -142,6 +143,8 @@ export default function SiteHeader() {
             {NAV_MENU.map((entry) =>
               entry.kind === 'group' ? (
                 <NavGroup key={entry.id} group={entry} />
+              ) : entry.href === ROUTES.tools ? (
+                <ToolsNav key={entry.href} />
               ) : (
                 <HomeSectionLink key={entry.href} href={entry.href} className={styles.link}>
                   {entry.label}
@@ -149,7 +152,7 @@ export default function SiteHeader() {
               ),
             )}
           </div>
-          <Button component={HomeSectionLink} href={destinationHref(DESTINATIONS.profileReview)} variant="navy" size="nav">
+          <Button component={HomeSectionLink} href={destinationHref(DESTINATIONS.contact)} variant="navy" size="nav">
             {NAV_CTA.label}
           </Button>
         </div>
@@ -182,13 +185,15 @@ export default function SiteHeader() {
                   </HomeSectionLink>
                 ))}
               </div>
+            ) : entry.href === ROUTES.tools ? (
+              <ToolsNav key={entry.href} mobile onSelect={closeMenu} />
             ) : (
               <HomeSectionLink key={entry.href} href={entry.href} onClick={closeMenu} className={styles.menuLink}>
                 {entry.label}
               </HomeSectionLink>
             ),
           )}
-          <Button component={HomeSectionLink} href={destinationHref(DESTINATIONS.profileReview)} onClick={closeMenu}
+          <Button component={HomeSectionLink} href={destinationHref(DESTINATIONS.contact)} onClick={closeMenu}
             variant="menu" size="menu" className={styles.menuCta}>
             {NAV_CTA.label}
           </Button>

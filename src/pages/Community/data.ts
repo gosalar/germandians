@@ -14,7 +14,7 @@ export const PAGE_COPY = {
 } as const;
 
 export const CHANNELS_COPY = {
-  title: 'Where to find the community',
+  title: 'How to join',
 } as const;
 
 export const ORIGIN_COPY = {

@@ -1,13 +1,11 @@
 import { Accordion } from '@mantine/core';
 import { Link } from 'react-router';
 
+import Answer from '@/pages/Faq/Answer';
+import { FEATURED_FAQ } from '@/pages/Faq/data';
 import { CONTACT, ROUTES, SECTIONS } from '@/utils/constants';
 
-import { FAQ_GROUPS } from './data';
 import styles from './styles.module.scss';
-
-/** Group and question position of the answer that starts open. */
-const FIRST_OPEN = '0-0';
 
 export default function Faq() {
   return (
@@ -24,37 +22,20 @@ export default function Faq() {
           </p>
         </div>
 
-        <div className={styles.groups}>
-          {FAQ_GROUPS.map((group, groupIndex) => (
-            <div key={group.title} id={group.id} className={styles.group}>
-              <h3 className={styles.groupTitle}>{group.title}</h3>
-              {group.note ? (
-                <p className={styles.groupNote}>
-                  {group.note.text}{' '}
-                  <Link to={ROUTES.requirements} className={styles.inlineLink}>
-                    {group.note.link}
-                  </Link>
-                  .
-                </p>
-              ) : null}
-              {/* Each answer opens independently; the first one on the page starts open.
-                  Item values become element ids, so they are short codes, not the question text. */}
-              <Accordion multiple defaultValue={[FIRST_OPEN]}>
-                {group.questions.map((item, index) => (
-                  <Accordion.Item key={item.q} value={`${groupIndex}-${index}`}>
-                    <Accordion.Control>{item.q}</Accordion.Control>
-                    <Accordion.Panel>
-                      {typeof item.a === 'string' ? (
-                        <p className={styles.answer}>{item.a}</p>
-                      ) : (
-                        <div className={styles.answerBlock}>{item.a}</div>
-                      )}
-                    </Accordion.Panel>
-                  </Accordion.Item>
-                ))}
-              </Accordion>
-            </div>
-          ))}
+        <div className={styles.questions}>
+          <Accordion multiple order={3}>
+            {FEATURED_FAQ.map((item) => (
+              <Accordion.Item key={item.id} value={item.id}>
+                <Accordion.Control>{item.q}</Accordion.Control>
+                <Accordion.Panel>
+                  <Answer content={item.a}>
+                    <p><Link to={{ pathname: ROUTES.faq, hash: `#${item.group}` }}>More in the full FAQ: {item.groupTitle}</Link></p>
+                  </Answer>
+                </Accordion.Panel>
+              </Accordion.Item>
+            ))}
+          </Accordion>
+          <Link to={ROUTES.faq} className={styles.inlineLink}>See all FAQs</Link>
         </div>
       </div>
     </section>

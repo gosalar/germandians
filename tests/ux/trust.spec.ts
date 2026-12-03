@@ -4,7 +4,6 @@ import { PUBLIC_PAGES } from '../../src/utils/publicPages.ts';
 
 const TRACK_RECORD = 'We guided up to 70 students over two years, unpaid, before the paid service began.';
 const AUDIENCE_LABEL = 'Community audience on Instagram and WhatsApp';
-const APPLICANT_CONTROL = 'You check the facts, approve each submission and keep control of your own accounts, so the confirmations come to you.';
 const HOUSING_AVAILABILITY = 'Housing depends on availability, so a room is not guaranteed.';
 const COMPLIMENTARY = 'Help finding a temporary stay and guidance on part-time work are complimentary.';
 
@@ -55,6 +54,7 @@ test('unsupported claims and the team size are absent from every site page', asy
     if ((await question.getAttribute('aria-expanded')) === 'false') await question.click();
   }
   expect(await page.locator('#faq').innerText()).not.toMatch(TEAM_COUNT);
+  await page.getByRole('button', { name: 'See an example month-by-month timeline' }).click();
   for (let month = 1; month <= 7; month++) {
     await page.getByRole('button', { name: `Month ${month}`, exact: true }).click();
     expect(await page.locator('#journey').innerText()).not.toMatch(TEAM_COUNT);
@@ -63,17 +63,12 @@ test('unsupported claims and the team size are absent from every site page', asy
 
 test('audience size, direct guidance and intake places are told apart', async ({ page }) => {
   await page.goto('/');
-  // The audience figure carries one label wherever it appears.
-  await expect(page.locator('#community')).toContainText('22,000+');
-  await expect(page.locator('#community')).toContainText(AUDIENCE_LABEL);
-  for (const id of ['#top', '#story']) await expect(page.locator(id)).not.toContainText('22,000');
-  // Experience stays early; the mentor section focuses on delivery and capacity.
-  await expect(page.locator('#top')).toContainText(TRACK_RECORD);
-  await expect(page.getByText(TRACK_RECORD)).toHaveCount(1);
-  await expect(page.locator('#story')).toContainText('The consultancy grew out of what they kept asking us.');
-  await expect(page.locator('#why')).not.toContainText('Up to 70');
-  await expect(page.locator('#why')).toContainText('30 places for Winter 2027/28');
-  await expect(page.locator('#story')).toContainText('what the questions from our community have taught us since');
+  await expect(page.locator('#community')).not.toContainText('22,000');
+  await expect(page.locator('#top')).not.toContainText(TRACK_RECORD);
+  await expect(page.locator('#top')).toContainText('Winter 2027/28 · 30 places.');
+  await expect(page.locator('#story')).toHaveCount(0);
+  await page.goto('/about');
+  await expect(page.locator('main')).toContainText('The consultancy grew out of what they kept asking us.');
   // The community page shows the figure with the same label, and never as people guided.
   await page.goto('/community');
   await expect(page.locator('main')).toContainText('22,000+');
@@ -81,58 +76,38 @@ test('audience size, direct guidance and intake places are told apart', async ({
   await expect(page.locator('main')).not.toContainText(/students guided|members joined|clients/i);
 });
 
-test('the real case and the invented example are each labelled, without a claimed cause', async ({ page }) => {
+test('the real case is separate from the short comparison and claims no cause', async ({ page }) => {
   await page.goto('/');
   const sop = page.locator('#sop');
-  await expect(sop).toContainText('Illustrative example. The student and details are invented.');
-  await expect(sop).toContainText('Real case from the Winter 2025 cycle.');
-  await expect(sop).toContainText('CGPA alone did not explain the outcomes.');
-  await expect(sop).toContainText('Applicant A');
-  await expect(sop).toContainText('Applicant B, mentored by Germandians');
-  await expect(sop).toContainText('Nothing is submitted until you’ve approved the final version.');
-  await expect(sop).not.toContainText(/same programme|declined|withheld|permission/i);
-  // The stamps are in place without motion, and clicking the cards does not hide them.
-  for (const verdict of ['REJECTED', 'ADMITTED']) {
-    await expect(sop.getByText(verdict, { exact: true })).toHaveAttribute('data-stamped', 'true');
-  }
-  await sop.getByText('REJECTED', { exact: true }).click();
-  await expect(sop.getByText('ADMITTED', { exact: true })).toHaveAttribute('data-stamped', 'true');
+  await expect(sop.getByRole('heading', { name: 'Before' })).toBeVisible();
+  await expect(sop.getByRole('heading', { name: 'After' })).toBeVisible();
+  await expect(sop.getByRole('heading', { name: 'Grades weren’t the whole story' })).toBeVisible();
+  await expect(sop).toContainText('These outcomes don’t tell us why either decision was made.');
+  await expect(sop).toContainText('Applicant B · Mentored by Germandians');
+  await expect(sop).toContainText('You approve the final version.');
+  await expect(sop.getByText('Not admitted', { exact: true })).toBeVisible();
+  await expect(sop.getByText('Admitted', { exact: true })).toBeVisible();
+  await expect(sop.getByRole('button', { name: 'Replay stamp animation' })).toHaveCount(0);
 });
 
-test('the mentor section lists commitments as a table, and as cards on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test('the mentor summary links to the team on desktop and phone', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#why');
-  await expect(section.getByRole('heading', { level: 3, name: 'What we commit to' })).toBeVisible();
-  const table = section.getByRole('table', { name: 'What we commit to' });
-  await expect(table.getByRole('columnheader')).toHaveText(['Part of the service', 'Our commitment']);
-  await expect(table.getByRole('rowheader')).toHaveCount(7);
-  await expect(table.getByRole('cell')).toHaveCount(7);
-  // Applicant control is stated in full once: in the table, and in its card version on a phone.
-  await expect(table.getByRole('row', { name: /Your applications/ }).getByRole('cell')).toHaveText(APPLICANT_CONTROL);
-  await expect(page.getByText(APPLICANT_CONTROL).filter({ visible: true })).toHaveCount(1);
-  // Requirement and credit checks come before SOP support.
-  const points = section.locator('ul').first().locator('li');
-  await expect(points).toHaveCount(3);
-  await expect(points.nth(0)).toContainText('admission requirements');
-  await expect(points.nth(1)).toContainText('subject credits');
-  await expect(points.nth(2)).toContainText('SOP');
-  // The diagram shows the cap in numbers for the pinned intake.
-  await expect(section).toContainText('Up to 5 students per mentor');
-  await expect(section).toContainText('30 places for Winter 2027/28');
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(table).toBeHidden();
-  await expect(page.getByText(APPLICANT_CONTROL).filter({ visible: true })).toHaveCount(1);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(section).toContainText('up to five students at a time');
+    await expect(section.getByRole('link', { name: 'Meet the mentors' })).toHaveAttribute('href', '/about#about-team');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
 });
 
 test('the receipt, journey and FAQ describe drafting and approval the same way', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#fees')).toContainText('SOP drafting and review');
   await expect(page.locator('#fees')).toContainText('Applications, approved by you');
-  await expect(page.locator('#journey')).toContainText('help you draft and revise your SOP');
+  await expect(page.locator('#journey')).toContainText('work on your SOP with you');
+  await page.getByRole('button', { name: 'See an example month-by-month timeline' }).click();
   await page.getByRole('button', { name: 'Month 4', exact: true }).click();
   await expect(page.getByTestId('month-tasks')).toContainText('once you have approved each one');
 });
@@ -140,29 +115,24 @@ test('the receipt, journey and FAQ describe drafting and approval the same way',
 test('housing help names temporary stays with its availability limit beside the offer', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#housing');
-  await expect(section.getByRole('heading', { level: 2, name: 'Housing and settling in' })).toBeVisible();
+  await expect(section.getByRole('heading', { level: 2, name: 'Our support doesn’t stop at admission.' })).toBeVisible();
   const offer = section.getByTestId('housing-offer');
   await expect(offer).toContainText('temporary stay');
-  await expect(offer).toContainText(HOUSING_AVAILABILITY);
-  await expect(section).toContainText('Anmeldung');
-  await expect(section).toContainText('Part-time work');
-  await expect(section).toContainText(COMPLIMENTARY);
-  // The commitments and the FAQ state the same limit and charge terms in the same words.
-  for (const terms of [HOUSING_AVAILABILITY, COMPLIMENTARY]) await expect(page.locator('#why')).toContainText(terms);
-  const faq = page.locator('#faq');
+  await expect(section).toContainText(HOUSING_AVAILABILITY);
+  await expect(section).toContainText('city registration');
+  await page.goto('/faq');
+  const faq = page.getByRole('main');
   await faq.getByRole('button', { name: 'What help do you give with housing and settling in?' }).click();
   for (const terms of [HOUSING_AVAILABILITY, COMPLIMENTARY]) await expect(faq).toContainText(terms);
-  // Complimentary help is outside the standard service, so the receipt does not list it.
-  await expect(page.locator('#fees')).not.toContainText(/temporary stay|part-time/i);
 });
 
-test('the FAQ groups fourteen questions, opens each on its own and works by keyboard', async ({ page }) => {
-  await page.goto('/');
+test('the full FAQ groups fifteen questions, opens each on its own and works by keyboard', async ({ page }) => {
+  await page.goto('/faq');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
-  const faq = page.locator('#faq');
-  await expect(faq.getByRole('heading', { level: 3 })).toHaveText(['The service', 'Fees and terms', 'Requirements']);
+  const faq = page.getByRole('main');
+  await expect(faq.getByRole('heading', { level: 2 })).toHaveText(['Profile review', 'The service', 'Fees and terms', 'Requirements', 'Get your profile reviewed']);
   const questions = faq.getByRole('button');
-  await expect(questions).toHaveCount(14);
+  await expect(questions).toHaveCount(15);
   // Every question points at its own answer panel, and the panel is named by its question.
   const links = await questions.evaluateAll((buttons) =>
     buttons.map((button) => {
@@ -170,10 +140,10 @@ test('the FAQ groups fourteen questions, opens each on its own and works by keyb
       return Boolean(panel) && !/\s/.test(button.id) && panel?.getAttribute('aria-labelledby') === button.id;
     }),
   );
-  expect(links).toEqual(Array(14).fill(true));
-  // Only the first answer starts open.
-  await expect(questions.nth(0)).toHaveAttribute('aria-expanded', 'true');
-  for (let i = 1; i < 14; i++) await expect(questions.nth(i)).toHaveAttribute('aria-expanded', 'false');
+  expect(links).toEqual(Array(15).fill(true));
+  for (const question of await questions.all()) await expect(question).toHaveAttribute('aria-expanded', 'false');
+  const guarantee = faq.getByRole('button', { name: 'Can you guarantee admission?' });
+  await guarantee.click();
   await expect(faq).toContainText('Universities make every admission decision themselves.');
 
   // Keyboard: Enter opens one answer and leaves the others as they were.
@@ -181,7 +151,7 @@ test('the FAQ groups fourteen questions, opens each on its own and works by keyb
   await backlogs.focus();
   await page.keyboard.press('Enter');
   await expect(backlogs).toHaveAttribute('aria-expanded', 'true');
-  await expect(questions.nth(0)).toHaveAttribute('aria-expanded', 'true');
+  await expect(guarantee).toHaveAttribute('aria-expanded', 'true');
   await expect(faq).toContainText('whether it accepts a degree with exams still to clear');
   await page.keyboard.press('Enter');
   await expect(backlogs).toHaveAttribute('aria-expanded', 'false');
@@ -195,7 +165,8 @@ test('the FAQ groups fourteen questions, opens each on its own and works by keyb
   // Payment edge cases and partial support point to the quote, in the fee section's words.
   await faq.getByRole('button', { name: 'What if I’m not admitted, or my visa is refused?' }).click();
   await expect(faq).toContainText('an unsuccessful intake, a visa refusal or a funding failure');
-  await faq.getByRole('button', { name: 'Is the service right for my degree and stage?' }).click();
+  await expect(faq).toContainText('No admission means no service fee under our standard arrangement.');
+  await faq.getByRole('button', { name: 'Is this right for my degree and stage?' }).click();
   await expect(faq).toContainText('your written quote states what partial support includes');
   await faq.getByRole('button', { name: 'Are you connected to any university?' }).click();
   await expect(faq).toContainText('none of them pay us');

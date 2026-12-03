@@ -1,8 +1,9 @@
 import { Button } from '@mantine/core';
+import { Link } from 'react-router';
 
 import HomeSectionLink from '@/components/HomeSectionLink';
 import PageHeader from '@/components/PageHeader';
-import { DESTINATIONS, GERMAN_LESSONS, NAV_CTA, SECTIONS, destinationHref } from '@/utils/constants';
+import { DESTINATIONS, GERMAN_LESSONS, NAV_CTA, ROUTES, SECTIONS, destinationHref } from '@/utils/constants';
 
 import { ADMISSIONS, ASK, CHAT, GREETINGS, OFFER, PAGE_COPY, WHY } from './data';
 import styles from './styles.module.scss';
@@ -97,6 +98,9 @@ export default function LearnGerman() {
       </section>
 
       <WordDeck />
+      <p className={styles.communityNote}>
+        Questions about studying or settling in? <Link to={ROUTES.community}>Explore our community</Link>
+      </p>
 
       <section className={styles.ask}>
         <div className={styles.askInner}>

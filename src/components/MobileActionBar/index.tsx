@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import HomeSectionLink from '@/components/HomeSectionLink';
 import { usePageChrome } from '@/contexts/PageChrome/usePageChrome';
-import { DESTINATIONS } from '@/utils/constants';
+import { DESTINATIONS, destinationHref } from '@/utils/constants';
 import { whatsapp } from '@/utils/siteConfig';
 
 import { ACTION_BAR_COPY } from './data';
@@ -33,7 +33,7 @@ export default function MobileActionBar() {
   return (
     <>
       <aside aria-label={ACTION_BAR_COPY.label} className={styles.bar} data-visible={visible}>
-        <HomeSectionLink href={whatsapp.href} target={whatsapp.target} rel="noopener" className={styles.whatsapp}>
+        <HomeSectionLink href={whatsapp.target === '_blank' ? whatsapp.href : destinationHref(DESTINATIONS.contact)} target={whatsapp.target} rel="noopener" className={styles.whatsapp}>
           {whatsapp.actionLabel}
         </HomeSectionLink>
         <a href={DESTINATIONS.instagram.href} target={DESTINATIONS.instagram.target} rel={DESTINATIONS.instagram.rel} className={styles.instagram}>

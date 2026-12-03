@@ -70,7 +70,7 @@ test('choosing-help loads cleanly with metadata, social preview image and Home c
   const nav = page.locator('nav').first();
   await expect(nav.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toHaveAttribute(
     'href',
-    '/#contact-form',
+    '/#contact',
   );
   await page.getByRole('main').getByRole('link', { name: 'Get my profile reviewed', exact: true }).click();
   await expect(page).toHaveURL(/\/#contact-form$/);
@@ -193,10 +193,12 @@ test('Home sections retain the exact shared wording after constant extraction', 
   await ready(page);
 
   await expect(page.locator('#why')).toContainText(MENTOR_INTRO);
-  await expect(page.locator('#why')).toContainText(APPLICANT_CONTROL);
-  for (const line of SOP_INTRO) await expect(page.locator('#sop')).toContainText(line);
+  await expect(page.locator('#sop')).toContainText('You approve the final version.');
 
-  const faq = page.locator('#faq');
+  await page.goto('/faq');
+  await ready(page);
+  const faq = page.getByRole('main');
+  await faq.getByRole('button', { name: 'Can you guarantee admission?' }).click();
   await expect(faq).toContainText(ADMISSION_DECISION);
   await faq.getByRole('button', { name: 'When do I get the terms in writing?' }).click();
   await expect(faq).toContainText(feeQuoteText(isEndpoint ? 'Test quote' : ''));

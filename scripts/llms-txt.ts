@@ -12,11 +12,11 @@ import { PUBLIC_PAGES } from '../src/utils/publicPages.ts';
 const SECTIONS: readonly { title: string; keys: readonly PageKey[] }[] = [
   {
     title: 'Guides and admissions',
-    keys: ['home', 'requirements', 'dmat', 'parents', 'choosingHelp'],
+    keys: ['home', 'requirements', 'dmat', 'parents', 'choosingHelp', 'faq'],
   },
   {
     title: 'Student planning tools',
-    keys: ['check', 'dmatPractice', 'applicationPlan', 'creditMatch', 'budget', 'sopPlanner', 'arrival', 'germanWords'],
+    keys: ['tools', 'check', 'dmatPractice', 'applicationPlan', 'creditMatch', 'budget', 'sopPlanner', 'arrival', 'germanWords'],
   },
   {
     title: 'About, community and German lessons',

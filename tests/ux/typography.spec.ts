@@ -74,6 +74,9 @@ for (const [width, height] of [[320, 900], [412, 891], [800, 1280], [1440, 900]]
     await expectFamily(page, 'h1 + p', 'hankengrotesk');
     await expectFamily(page, '[class*="channelName"]', 'hankengrotesk');
     expect(await paintsWeight(page, '[class*="channelName"]', 800)).toBe(true);
+    await page.getByRole('button', { name: 'See an example month-by-month timeline' }).click();
+    await expect(page.getByRole('button', { name: 'Month 1', exact: true })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     // Barlow is one file per weight, so its name is the same on every platform.
     expect(await renderedFonts(page, '[aria-label="Month 1"]')).toEqual(['BarlowSemiCondensed-ExtraBold']);
     if (width < 1220) {

@@ -9,13 +9,11 @@ async function ready(page: Page) {
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 }
 
-test('home sections lead to the about, community, German and dMAT pages', async ({ page }) => {
+test('home sections lead to team profiles, the community and German lessons', async ({ page }) => {
   const visits = [
-    { section: '#story', link: 'More about us', path: '/about', heading: 'About us' },
+    { section: '#why', link: 'Meet the mentors', path: '/about#about-team', heading: 'About us' },
     { section: '#community', link: 'Explore the community', path: '/community', heading: 'Our community' },
-    { section: '#learn-german', link: 'How German lessons work', path: '/learn-german', heading: 'Learn German' },
-    { section: '#dmat', link: 'Open dMAT practice', path: '/dmat/practice', heading: 'dMAT practice' },
-    { section: '#dmat', link: 'Read the dMAT guide', path: '/dmat', heading: 'dMAT guide' },
+    { section: '#learn-german', link: 'Explore German lessons', path: '/learn-german', heading: 'Learn German' },
   ];
   for (const visit of visits) {
     await page.goto('/');
@@ -25,6 +23,16 @@ test('home sections lead to the about, community, German and dMAT pages', async 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(visit.heading);
     await expect(page.getByRole('main')).toHaveCount(1);
   }
+});
+
+test('joining the WhatsApp community is the first section and is linked below the unchanged flashcards', async ({ page }) => {
+  await page.goto('/learn-german');
+  await ready(page);
+  const community = page.getByRole('link', { name: 'Explore our community', exact: true });
+  await expect(community).toHaveAttribute('href', '/community');
+  await community.click();
+  await expect(page).toHaveURL(/\/community\/?$/);
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toHaveText('How to join');
 });
 
 test('Home fees and SOP sections link to the budget and SOP planners by pointer and keyboard', async ({ page }) => {
@@ -37,27 +45,26 @@ test('Home fees and SOP sections link to the budget and SOP planners by pointer 
   const sop = sopSection.getByRole('link', { name: 'Plan your own SOP', exact: true });
 
   // Both links live inside their sections with exact same-tab routes, preserving neighbouring controls.
-  await expect(fees.getByRole('link', { name: 'How the quote works', exact: true })).toHaveAttribute('href', '#faq-fees');
+  await expect(fees.getByRole('link', { name: 'How the quote works', exact: true })).toHaveAttribute('href', '/faq#written-quote');
   await expect(fees.getByRole('link', { name: 'Other costs to plan for', exact: true })).toHaveAttribute('href', '/requirements#costs');
   await expect(budget).toHaveAttribute('href', '/budget');
   await expect(budget).not.toHaveAttribute('target', /.+/);
-  await expect(fees.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toHaveAttribute('href', '#contact-form');
+  await expect(fees.getByRole('link', { name: 'Get my free profile review', exact: true })).toHaveAttribute('href', '#contact');
   await expect(fees.getByRole('link', { name: 'Free German grade check', exact: true })).toHaveAttribute('href', '/check');
 
   await expect(sop).toHaveAttribute('href', '/sop-planner');
   await expect(sop).not.toHaveAttribute('target', /.+/);
-  await expect(sopSection.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toHaveAttribute('href', '#contact-form');
 
-  // The SOP planner link sits directly after the revision notes and before the real-case comparison.
+  // The SOP planner link sits directly after the draft comparison and before the real-case comparison.
   const sopOrderOk = await sopSection.evaluate((section) => {
-    const notes = section.querySelector('ol');
+    const after = Array.from(section.querySelectorAll('h3')).find((h) => h.textContent === 'After');
     const link = Array.from(section.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Plan your own SOP');
     const caseHeading = Array.from(section.querySelectorAll('h3')).find((h) =>
-      h.textContent?.includes('Two applicants, one university'),
+      h.textContent?.includes('Grades weren’t the whole story'),
     );
-    if (!notes || !link || !caseHeading) return false;
+    if (!after || !link || !caseHeading) return false;
     return (
-      Boolean(notes.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      Boolean(after.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING) &&
       Boolean(link.compareDocumentPosition(caseHeading) & Node.DOCUMENT_POSITION_FOLLOWING)
     );
   });
@@ -105,7 +112,7 @@ for (const path of ['/about', '/community', '/learn-german']) for (const suffix 
     await expect(page.locator('#top')).toHaveCount(1);
     const nav = page.locator('nav').first();
     // This page has no form, so the header's contact links route to Home's.
-    await expect(nav.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toHaveAttribute('href', '/#contact-form');
+    await expect(nav.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toHaveAttribute('href', '/#contact');
     await expect(nav.getByRole('link', { name: 'Contact', exact: true })).toHaveAttribute('href', '/#contact');
     await page.getByRole('main').getByRole('link', { name: 'Get my profile reviewed', exact: true }).first().click();
     await expect(page).toHaveURL(/\/#contact-form$/);
@@ -173,8 +180,8 @@ test('the phone menu lists the group under its label and closes after navigation
 test('German lessons have their own form, with the terms beside it, sent as a lessons enquiry', async ({ page }) => {
   await page.goto('/');
   const intro = page.locator('#learn-german');
-  for (const terms of [CHARGES, CERTIFICATE]) await expect(intro.getByText(terms, { exact: true })).toBeVisible();
-  await expect(intro.getByRole('link', { name: 'How German lessons work' })).toHaveAttribute('href', '/learn-german');
+  await expect(intro).toContainText('Lessons are separate from admissions mentoring.');
+  await expect(intro.getByRole('link', { name: 'Explore German lessons' })).toHaveAttribute('href', '/learn-german');
 
   // The lessons enquiry goes to the German lessons sheet; the admissions sheet never sees it.
   let count = 0;

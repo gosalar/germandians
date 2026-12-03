@@ -1,7 +1,7 @@
 import { Button } from '@mantine/core';
 import { Link } from 'react-router';
 
-import { FEE_POLICY, ROUTES, SECTIONS, hashLink } from '@/utils/constants';
+import { ROUTES, SECTIONS, hashLink } from '@/utils/constants';
 import { requirementsHref } from '@/utils/requirements/topics';
 import { siteConfig } from '@/utils/siteConfig';
 
@@ -17,20 +17,20 @@ export default function Fees() {
       <div className={styles.grid}>
         <div className={styles.copy}>
           <h2 className={styles.title}>
-            <span className={styles.titleBig}>{FEE_POLICY.amount}</span>
-            <span className={styles.titleSmall}>{`${FEE_POLICY.timing}, ${FEE_POLICY.qualifier}.`}</span>
+            <span>{FEES_COPY.title}</span>{' '}
+            <strong>{FEES_COPY.titleEmphasis}</strong>
           </h2>
           <p className={styles.introBody}>{FEES_COPY.intro}</p>
+        </div>
 
-          {/* The quote terms, outside costs and budget planner live where they belong: the FAQ on this page,
-              the costs topic on /requirements, and the planner at /budget. The FAQ group is on this page, so
-              its link scrolls locally. */}
+        <div className={styles.receipt}><Receipt feeShort={fee.receipt} /></div>
+        <div className={styles.actions}>
           <ul className={styles.links}>
             <li>
-              <a href={hashLink(SECTIONS.faqFees)} className={styles.link}>
+              <Link to={`${ROUTES.faq}#written-quote`} className={styles.link}>
                 <span>{FEES_COPY.quoteLink}</span>
-                <span aria-hidden="true" className={styles.linkArrow}>↓</span>
-              </a>
+                <span aria-hidden="true" className={styles.linkArrow}>→</span>
+              </Link>
             </li>
             <li>
               <Link to={requirementsHref('costs')} className={styles.link}>
@@ -47,8 +47,8 @@ export default function Fees() {
           </ul>
 
           <div className={styles.ctas}>
-            <Button component="a" href={hashLink(SECTIONS.contactForm)} variant="yellow-dark" size="lg">
-              Get my profile reviewed
+            <Button component="a" href={hashLink(SECTIONS.contact)} variant="yellow-dark" size="lg">
+              Get my free profile review
             </Button>
             <Button component={Link} to={ROUTES.check} variant="ring-dark" size="lg">
               Free German grade check
@@ -56,7 +56,6 @@ export default function Fees() {
           </div>
         </div>
 
-        <Receipt feeShort={fee.receipt} />
       </div>
     </section>
   );

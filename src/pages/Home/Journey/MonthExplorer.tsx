@@ -1,15 +1,14 @@
 import { Button } from '@mantine/core';
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 import SourceNote from '@/components/SourceNote';
 
 import { JOURNEY_COPY, MONTHS, PHASES, TOTAL_MONTHS } from './data';
 import styles from './styles.module.scss';
-import { useMonthPlayer } from './useMonthPlayer';
 
 export default function MonthExplorer() {
-  const explorerRef = useRef<HTMLDivElement>(null);
-  const { month, playing, paused, select, scrub, togglePlay } = useMonthPlayer(explorerRef);
+  const [month, setMonth] = useState(1);
+  const select = (selected: number) => setMonth(Math.min(TOTAL_MONTHS, Math.max(1, selected)));
   const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
 
@@ -32,7 +31,7 @@ export default function MonthExplorer() {
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragging.current) scrub(monthAt(event.clientX));
+    if (dragging.current) select(monthAt(event.clientX));
   };
 
   const onPointerUp = () => {
@@ -53,10 +52,8 @@ export default function MonthExplorer() {
     select(keys[event.key]);
   };
 
-  const playLabel = playing ? 'Pause' : paused ? 'Resume' : month >= TOTAL_MONTHS ? 'Replay' : `Play all ${TOTAL_MONTHS} months`;
-
   return (
-    <div ref={explorerRef}>
+    <div>
       <div className={styles.explorerHead}>
         <div className={styles.explorerIntro}>
           <h3 className={styles.explorerTitle}>Month by month</h3>
@@ -64,9 +61,6 @@ export default function MonthExplorer() {
             {JOURNEY_COPY.explorer}
           </p>
         </div>
-        <Button type="button" onClick={togglePlay} aria-pressed={playing} variant="navy" size="md">
-          {playLabel}
-        </Button>
       </div>
 
       <div className={styles.explorer}>

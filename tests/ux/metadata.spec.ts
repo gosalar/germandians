@@ -4,7 +4,7 @@ import { PUBLIC_PAGES } from '../../src/utils/publicPages.ts';
 
 /** Every registered page. The requirements, about, community and German pages are also checked by name. */
 const ROUTES = PUBLIC_PAGES.map((page) => page.path);
-const NEW_PAGES = ['/requirements', '/about', '/community', '/learn-german', '/terms'];
+const NEW_PAGES = ['/requirements', '/about', '/community', '/learn-german', '/terms', '/tools', '/faq'];
 
 test('the registry lists the requirements, about, community, German and terms pages', () => {
   expect(ROUTES).toEqual(expect.arrayContaining(NEW_PAGES));
@@ -100,7 +100,7 @@ test('manifest icons, sitemap, robots and llms.txt are valid and unknown routes 
   const expected = [
     '/', '/check/', '/requirements/', '/dmat/', '/dmat/practice/', '/about/', '/community/', '/learn-german/',
     '/privacy/', '/terms/', '/budget/', '/sop-planner/', '/german-words/', '/application-plan/', '/credit-match/',
-    '/arrival/', '/choosing-help/', '/parents/',
+    '/arrival/', '/choosing-help/', '/parents/', '/tools/', '/faq/',
   ];
   for (const path of expected) expect(sitemap).toContain(`<loc>${origin}${path}</loc>`);
   expect(sitemap.match(/<loc>/g)).toHaveLength(expected.length);

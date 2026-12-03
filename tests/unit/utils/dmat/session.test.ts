@@ -10,6 +10,7 @@ import {
   mockFor,
   phaseAt,
   reconcile,
+  SAMPLER_TASKS,
   sectionIdsFor,
   setAnswer,
   setIdFor,
@@ -66,6 +67,19 @@ describe('session composition', () => {
     assert.equal(session.sections[0].setId, 'practice');
     assert.equal('mock' in session, false);
     assert.equal(session.practiceTag, 'movement');
+  });
+
+  test('the sampler runs one task per Core subtest, without a timer or a break', () => {
+    let session = practice({ sampler: true });
+    assert.equal(session.sampler, true);
+    assert.deepEqual(session.practiceIds, Object.values(SAMPLER_TASKS));
+    assert.deepEqual(session.sections.map((run) => run.setId), ['practice', 'practice', 'practice']);
+    for (const id of ['figures', 'equations', 'latin'] as const) {
+      assert.deepEqual(phaseAt(session, 200 * MINUTE), { kind: 'section', section: id, msLeft: null });
+      session = endSection(session, 200 * MINUTE);
+    }
+    assert.deepEqual(phaseAt(session, 200 * MINUTE), { kind: 'finished' });
+    assert.equal(session.breakStartedAt, null);
   });
 
   test('academic practice draws from the chosen passage and has no tag', () => {

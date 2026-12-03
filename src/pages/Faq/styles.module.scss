@@ -1,0 +1,143 @@
+@use '@/utils/styles/tokens' as t;
+@use '@/utils/styles/mixins' as m;
+
+.section {
+  @include m.section-padding;
+}
+
+.grid {
+  @include m.container;
+  display: grid;
+  gap: clamp(36px, 6vw, 88px);
+  align-items: start;
+  @include m.from(t.$bp-content-columns) {
+    grid-template-columns: minmax(230px, 2fr) minmax(0, 3fr);
+  }
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  @include m.from(t.$bp-content-columns) {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.sectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+    @include m.touch-area;
+  }
+}
+
+.body {
+  @include m.body-copy;
+  color: t.$ink-soft;
+}
+
+.inlineLink {
+  font-weight: 700;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 4vw, 48px);
+  min-width: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupTitle {
+  margin: 0 0 12px;
+  @include m.sub-heading;
+}
+
+.groupNote {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: t.$ink-soft;
+  text-wrap: pretty;
+}
+
+.answerBlock {
+  margin: 0;
+  padding: 0 clamp(12px, 4vw, 50px) 22px 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: t.$ink;
+  text-wrap: pretty;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  li {
+    display: flex;
+    gap: 12px;
+
+    &::before {
+      content: '';
+      @include m.square-bullet(8px, 2px, 0.62em);
+      background: t.$red;
+    }
+  }
+
+  :where(p > a) {
+    font-weight: 700;
+  }
+}
+
+.review {
+  background: t.$navy;
+  color: t.$paper;
+  @include m.section-padding;
+}
+
+.reviewInner {
+  @include m.container;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.reviewCopy {
+  max-width: 52ch;
+
+  h2 {
+    @include m.sub-heading;
+  }
+
+  p {
+    @include m.body-copy;
+  }
+}

@@ -15,6 +15,12 @@ const countWord = (count: number) => NUMBER_WORDS[count] ?? String(count);
 export const START_COPY = {
   paper: { de: 'Übungsschein', en: 'Practice slip' },
   mode: 'What would you like to practise?',
+  sampler: {
+    name: 'Try 3 questions',
+    start: 'Start 3 questions',
+    description: 'No clock. Try one question from each Core subtest, with a worked explanation after each answer.',
+    questions: 'Your 3 questions',
+  },
   mocks: 'Which mock?',
   mockLabel: mockName,
   sections: 'Which part?',

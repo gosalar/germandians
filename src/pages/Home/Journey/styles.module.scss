@@ -93,7 +93,7 @@
   text-wrap: pretty;
 }
 
-// Housing note and official sources under the stage cards
+// Official sources under the stage cards
 .stageNotes {
   margin-top: 32px;
   max-width: 68ch;
@@ -107,10 +107,15 @@
   color: t.$ink-strong;
 }
 
+.timelineToggle {
+  margin-top: 24px;
+  max-width: 100%;
+}
+
 // Month explorer
 .explorerHead {
-  margin-top: clamp(80px, 9vw, 120px);
-  padding-top: clamp(32px, 4vw, 48px);
+  margin-top: clamp(24px, 4vw, 48px);
+  padding-top: clamp(16px, 3vw, 32px);
   border-top: 2px solid t.$navy;
   display: flex;
   flex-wrap: wrap;

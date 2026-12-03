@@ -29,16 +29,32 @@ async function focusedElementHit(page: Page) {
 test('opening actions and section roles stay distinct', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('header#top');
-  await expect(hero.getByRole('link', { name: 'Free grade check', exact: true })).toHaveAttribute('href', '/check');
-  await expect(hero.getByRole('link', { name: 'Get my profile reviewed', exact: true })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Try the free tools', exact: true })).toHaveAttribute('href', '/tools');
+  await expect(hero.getByRole('link', { name: 'Get my free profile review', exact: true })).toHaveAttribute('href', '#contact');
   await expect(hero.getByRole('link', { name: /Instagram/ })).toHaveCount(0);
-  // The story section tells the origin and leads to About; the community intro carries the audience figure.
-  await expect(page.locator('#story').getByRole('link', { name: 'More about us', exact: true })).toHaveAttribute('href', '/about');
-  await expect(page.locator('#story')).not.toContainText('22,000');
-  await expect(page.locator('#community')).toContainText('Community audience on Instagram and WhatsApp');
+  await expect(page.locator('#story')).toHaveCount(0);
+  await expect(page.locator('#dmat')).toHaveCount(0);
+  await expect(page.locator('#community')).toContainText('Our WhatsApp community for Indians in Germany.');
+  await expect(page.getByRole('link', { name: 'Explore the free tools' })).toHaveAttribute('href', '/tools');
   await expect(page.locator('#why')).not.toContainText('22,000');
   await expect(page.locator('#why')).not.toContainText('Up to 70');
 });
+
+for (const width of [390, 1440]) {
+  test(`home preserves the agreed order and lands at the review introduction at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+    const ordered = await page.locator('main').evaluate((main) => {
+      const ids = ['top', 'fees', 'journey', 'housing', 'community', 'learn-german', 'why', 'sop', 'faq', 'contact'];
+      return Array.from(main.querySelectorAll('[id]')).map((node) => node.id).filter((id) => ids.includes(id));
+    });
+    expect(ordered).toEqual(['top', 'fees', 'journey', 'housing', 'community', 'learn-german', 'why', 'sop', 'faq', 'contact']);
+    await page.locator('#top').getByRole('link', { name: 'Get my free profile review' }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator('#contact').getByText('Your profile review is free. Leave your WhatsApp number and our team will message you to get started. We aim to reply within 24 hours.', { exact: true })).toBeInViewport();
+  });
+}
 
 for (const route of [...PUBLIC_PAGES.map((page) => page.path), '/missing-page']) {
   test(`skip navigation reaches the single main landmark on ${route}`, async ({ page }) => {
@@ -146,8 +162,8 @@ test('phone menu supports Shift+Tab, short-screen scrolling, same-page hashes, o
   await tablet.setViewportSize({ width: 768, height: 1200 });
   await tablet.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(tablet.locator('#mobile-menu')).toHaveCount(1);
-  await tablet.locator('header#top').getByRole('link', { name: 'Free grade check', exact: true }).click();
-  await expect(tablet).toHaveURL(/\/check\/?$/);
+  await tablet.locator('header#top').getByRole('link', { name: 'Try the free tools', exact: true }).click();
+  await expect(tablet).toHaveURL(/\/tools\/?$/);
   await expect(tablet.locator('#mobile-menu')).toHaveCount(0);
   await tabletCtx.close();
 
@@ -230,37 +246,15 @@ test('route focus does not steal focus from the immersive dMAT runner', async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
-  await page.locator('#dmat').getByRole('link', { name: 'Open dMAT practice', exact: true }).press('Enter');
+  await page.locator('footer').getByRole('link', { name: 'dMAT practice', exact: true }).press('Enter');
   await expect(page).toHaveURL(/\/dmat\/practice\/?$/);
   await expect(page.getByRole('main')).toBeFocused();
 
+  await page.getByRole('radio', { name: 'Full mock', exact: true }).check();
   await page.getByRole('button', { name: 'Start the full mock', exact: true }).press('Enter');
   const sectionHeading = page.getByRole('heading', { level: 1, name: 'Figure Sequences' });
   await expect(sectionHeading).toBeVisible();
   await expect(sectionHeading).toBeFocused();
   await expect(page.getByRole('main')).not.toBeFocused();
   await expect(page.getByRole('radiogroup', { name: 'Fifth matrix', exact: true })).toBeVisible();
-});
-
-test('stamp replay works with a keyboard and respects reduced motion', async ({ page }) => {
-  await page.goto('/');
-  const replay = page.getByRole('button', { name: 'Replay stamp animation' });
-  await replay.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#sop [data-stamped="true"]')).toHaveCount(2);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  // The stamps lift for a fraction of a second, so record the change instead of racing it.
-  await page.evaluate(() => {
-    const lifted = new Set<Element>();
-    new MutationObserver((records) => {
-      for (const record of records) {
-        const stamp = record.target as Element;
-        if (stamp.getAttribute('data-stamped') === 'false') lifted.add(stamp);
-      }
-      document.documentElement.dataset.stampsLifted = String(lifted.size);
-    }).observe(document.querySelector('#sop')!, { subtree: true, attributeFilter: ['data-stamped'] });
-  });
-  await page.keyboard.press('Space');
-  await expect(page.locator('html')).toHaveAttribute('data-stamps-lifted', '2');
-  await expect(page.locator('#sop [data-stamped="true"]')).toHaveCount(2);
 });

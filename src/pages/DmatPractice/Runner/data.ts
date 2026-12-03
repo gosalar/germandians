@@ -8,6 +8,13 @@ export const RUNNER_COPY = {
   fiveMinutes: '5 minutes left', oneMinute: '1 minute left',
   textSize: 'Text size', textSizes: ['Standard text', 'Larger text', 'Largest text'],
   back: 'Back', next: 'Next', mark: 'Mark', check: 'Check answer', nextTask: 'Next task', nextSection: 'Next section',
+  sampler: {
+    caption: 'Try 3 questions · no clock',
+    leave: 'Leave the sampler',
+    next: 'Next question',
+    record: 'See my practice record',
+    progress: (index: number, total: number) => `Question ${index} of ${total}`,
+  },
   tasks: 'Tasks in this section', legend: '→ current · ✓ answered · ◆ marked',
   current: 'current', answered: 'answered', marked: 'marked',
   figuresAccess: 'Each matrix has a text description of its figures. Following several changing figures with a screen reader can still be difficult.',

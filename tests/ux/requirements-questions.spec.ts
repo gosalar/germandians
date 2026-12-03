@@ -238,6 +238,7 @@ test('answers and a valid grade survive client-side navigation and clear on relo
   await page.evaluate(() => { (window as unknown as { visitMarker: boolean }).visitMarker = true; });
   await answer(page, [['length', '3-year']]);
 
+  await nav.getByRole('button', { name: 'Free tools menu' }).click();
   await nav.getByRole('link', { name: 'Grade check', exact: true }).click();
   await expect(page).toHaveURL(/\/check$/);
   await page.getByRole('button', { name: 'CGPA / 10 (Pass 4.0)', exact: true }).click();
