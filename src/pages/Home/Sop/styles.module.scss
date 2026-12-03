@@ -43,6 +43,25 @@
   text-wrap: balance;
 }
 
+// The illustrative example, labelled as such and kept apart from the real case below it.
+.example {
+  margin-top: clamp(48px, 6vw, 80px);
+}
+
+.exampleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.exampleLabel {
+  margin: 0;
+  @include m.label-font(600, 16px);
+  color: t.$mist;
+}
+
 .drafts {
   margin-top: 28px;
   display: grid;
@@ -83,7 +102,58 @@
 .draftText {
   margin: 0;
   font-size: clamp(17px, 1.4vw, 19px);
-  line-height: 1.65;
+  line-height: 1.75;
+}
+
+// The weak passages in the first draft are underlined in red; the revised passages are highlighted.
+.mark {
+  color: inherit;
+  background: none;
+
+  &[data-tone='before'] {
+    text-decoration: underline wavy t.$red;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  &[data-tone='after'] {
+    background: t.$highlight;
+    border-radius: 3px;
+    padding: 1px 2px;
+    box-decoration-break: clone;
+  }
+}
+
+// Sticker callouts naming each problem and each change, sitting in the line after their passage.
+.sticker {
+  @include m.sticker(t.$yellow, t.$navy, -2deg);
+  padding: 3px 10px;
+  border-width: 2px;
+  font-size: 14px;
+  line-height: 1.2;
+  vertical-align: 1px;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 t.$navy;
+
+  &[data-tone='before'] {
+    background: t.$white;
+    color: t.$red;
+    border-color: t.$red;
+    box-shadow: 2px 2px 0 t.$red;
+  }
+
+  &[data-tilt='right'] {
+    transform: rotate(1.5deg);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .plannerAction {
@@ -91,6 +161,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+
+.ownership {
+  margin: 0;
+  max-width: 62ch;
+  @include m.body-copy;
+  color: t.$mist-soft;
 }
 
 // Two applicants

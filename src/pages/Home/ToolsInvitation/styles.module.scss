@@ -5,21 +5,105 @@
 .section {
   background: t.$yellow;
   color: t.$navy;
-  padding-block: clamp(24px, 4vw, 48px);
+  padding-block: clamp(40px, 5vw, 64px);
   padding-inline: clamp(20px, 5vw, 72px);
 }
 
 .inner {
   @include m.container;
   display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2.4vw, 28px);
+}
+
+.head {
+  display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 24px;
 
   h2 {
     @include m.sub-heading;
-    font-size: clamp(27px, 4vw, 50px);
-    margin: 0;
+    font-size: clamp(30px, 3.6vw, 46px);
   }
+}
+
+.lede {
+  margin: 0;
+  @include m.label-font(700, 18px);
+}
+
+// A preview of four tools: one column on phones, two on tablets, four on wide screens.
+.tools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+
+  @include m.from(t.$bp-stages-2) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include m.from(t.$bp-content-columns) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  > li {
+    display: flex;
+  }
+}
+
+.tool {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+  border: 2px solid t.$navy;
+  border-radius: 12px;
+  background: t.$cream;
+  color: t.$navy;
+  text-decoration: none;
+  @include m.pop-shadow(4px);
+
+  &:hover {
+    background: t.$white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.15s, box-shadow 0.15s;
+
+    &:hover {
+      transform: translate(-2px, -2px);
+      @include m.pop-shadow(6px);
+    }
+  }
+}
+
+.stage {
+  @include m.label-font(600, 15px);
+  color: t.$ink-muted;
+}
+
+.name {
+  font-family: t.$font-display;
+  font-weight: 900;
+  font-stretch: 84%;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.description {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: t.$ink-soft;
+  text-wrap: pretty;
+}
+
+.all {
+  align-self: flex-start;
 }

@@ -14,7 +14,7 @@ test('home sections lead to team profiles, the community and German lessons', as
   const visits = [
     { section: '#why', link: 'Meet the mentors', path: '/about#about-team', heading: 'About us' },
     { section: '#community', link: 'Explore the community', path: '/community', heading: 'Our community' },
-    { section: '#learn-german', link: 'Explore German lessons', path: '/learn-german', heading: 'Learn German' },
+    { section: '#learn-german', link: 'How German lessons work', path: '/learn-german', heading: 'Learn German' },
   ];
   for (const visit of visits) {
     await page.goto('/');
@@ -63,7 +63,7 @@ test('Home fees and SOP sections link to the budget and SOP planners by pointer 
 
   // The SOP planner link sits directly after the draft comparison and before the real-case comparison.
   const sopOrderOk = await sopSection.evaluate((section) => {
-    const after = Array.from(section.querySelectorAll('h3')).find((h) => h.textContent === 'After');
+    const after = Array.from(section.querySelectorAll('h4')).find((h) => h.textContent === 'After');
     const link = Array.from(section.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Plan your own SOP');
     const caseHeading = Array.from(section.querySelectorAll('h3')).find((h) =>
       h.textContent?.includes('Grades weren’t the whole story'),
@@ -187,11 +187,13 @@ test('the phone menu lists the group under its label and closes after navigation
 test('German lessons have their own form, with the terms beside it, sent as a lessons enquiry', async ({ page }) => {
   await page.goto('/');
   const intro = page.locator('#learn-german');
-  await expect(intro).toContainText('Learn with explanations in your own language.');
+  await expect(intro).toContainText('We can help you learn German, with explanations in your native language.');
   await expect(intro).toContainText('German lessons are separate from our admissions service.');
   for (const terms of [LANGUAGES, CHARGES, CERTIFICATE]) await expect(intro.getByText(terms, { exact: true })).toBeVisible();
-  await expect(intro.getByRole('heading', { level: 2 })).not.toHaveText('Explore German lessons');
-  await expect(intro.getByRole('link', { name: 'Explore German lessons' })).toHaveAttribute('href', '/learn-german');
+  await expect(intro.getByRole('heading', { level: 2 })).toHaveText('Learn German through your own language');
+  await expect(intro.getByRole('link', { name: 'How German lessons work' })).toHaveAttribute('href', '/learn-german');
+  // Lessons and the community are separate sections.
+  await expect(page.locator('#community')).not.toContainText('German lessons');
 
   // The lessons enquiry goes to the German lessons sheet; the admissions sheet never sees it.
   let count = 0;

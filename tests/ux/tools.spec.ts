@@ -5,8 +5,10 @@ test('the home tools buttons lead directly to the directory and the checklist op
   const hero = page.locator('#top');
   await expect(hero.getByRole('link', { name: 'Try the free tools' })).toHaveAttribute('href', '/tools');
   const invitation = page.getByRole('region', { name: 'Plan every step yourself, free.' });
-  await expect(invitation.getByRole('link', { name: 'Explore the free tools' })).toBeVisible();
-  await invitation.getByRole('link', { name: 'Explore the free tools' }).click();
+  // A preview of four tools, each linked, then the way to all of them.
+  await expect(invitation.getByRole('listitem')).toHaveCount(4);
+  await expect(invitation.getByRole('link', { name: /Grade check/ })).toHaveAttribute('href', '/check');
+  await invitation.getByRole('link', { name: 'See all free tools' }).click();
   await expect(page).toHaveURL(/\/tools$/);
   await expect(page.getByRole('heading', { name: 'Every free tool, in the order you’ll need them.' })).toBeVisible();
   const cards = page.locator('section#before, section#while, section#after').getByRole('link');

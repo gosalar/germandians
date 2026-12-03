@@ -12,6 +12,7 @@ import Fees from './Fees';
 import Hero from './Hero';
 import Housing from './Housing';
 import Journey from './Journey';
+import LearnGermanIntro from './LearnGermanIntro';
 import Mentors from './Mentors';
 import Sop from './Sop';
 import ToolsInvitation from './ToolsInvitation';
@@ -38,6 +39,7 @@ export default function Home() {
       <Journey />
       <Housing />
       <CommunityIntro />
+      <LearnGermanIntro />
       <Mentors />
       <Sop />
       <Faq />

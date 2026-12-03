@@ -391,8 +391,25 @@ export const DMAT_LABELS = {
   fee: 'Test fee',
 } as const;
 
+const HOUSING_APPLICATIONS = 'Apply as soon as each provider opens applications: rooms are allocated from waiting lists';
+const HOUSING_ALTERNATIVES = 'Keep private rooms and temporary accommodation in view as alternatives.';
+
+/** Housing facts from `SOURCES.housing`. The parts are shown on their own in the home housing card. */
 export const HOUSING = {
-  preparation: 'Housing preparation starts before you travel. Apply as soon as each provider opens applications: rooms are allocated from waiting lists and a place is not guaranteed. Keep private rooms and temporary accommodation in view as alternatives.',
+  applications: `${HOUSING_APPLICATIONS}.`,
+  alternatives: HOUSING_ALTERNATIVES,
+  preparation: `Housing preparation starts before you travel. ${HOUSING_APPLICATIONS} and a place is not guaranteed. ${HOUSING_ALTERNATIVES}`,
+} as const;
+
+/**
+ * Address registration and banking after arrival, in short, for the home housing section. The arrival
+ * checklist sets out the same rules in full: the Federal Registration Act, sections 17 and 19
+ * (`SOURCES.bmgLandlord`), and the DAAD on registering (`SOURCES.daadRegistering`).
+ */
+export const SETTLING_IN = {
+  registration: 'Register your address within two weeks of moving in. Your housing provider confirms that you moved in (Wohnungsgeberbestätigung).',
+  bank: 'You generally can’t open a current account (Girokonto) until your address is registered.',
+  sources: [SOURCES.bmgLandlord, SOURCES.daadRegistering],
 } as const;
 
 /** Tuition as the DAAD costs page (`SOURCES.daad`) describes it, then what to check, said once. */

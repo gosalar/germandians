@@ -17,8 +17,9 @@
   max-width: 860px;
 }
 
+// Smaller than the hero, the same scale as the journey heading above.
 .title {
-  @include m.display-heading;
+  @include m.display-heading(clamp(40px, 5vw, 72px));
 }
 
 .lede {
@@ -53,6 +54,8 @@
     background: t.$navy;
     color: t.$white;
     --card-title: #{t.$yellow};
+    --card-soft: #{t.$mist-soft};
+    --card-rule: #{t.$navy-line};
   }
 
   &[data-tone='settling'] {
@@ -60,6 +63,8 @@
     color: t.$ink-strong;
     box-shadow: inset 0 0 0 1.5px t.$navy;
     --card-title: #{t.$navy};
+    --card-soft: #{t.$ink-soft};
+    --card-rule: #{t.$line};
   }
 }
 
@@ -73,13 +78,53 @@
   @include m.body-copy;
 }
 
-// Outside costs, beside the housing offer they relate to.
-.costs {
-  margin: 0;
+// The practical points under each card's summary: a label, then what to know.
+.points {
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1.5px solid var(--card-rule);
+
+  > li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.pointLabel {
+  @include m.label-font(700, 17px);
+  color: var(--card-title);
+}
+
+.pointText {
   font-size: 16px;
   line-height: 1.5;
-  color: t.$mist-soft;
+  color: var(--card-soft);
   text-wrap: pretty;
+}
+
+.checklistLink {
+  margin-top: auto;
+  align-self: flex-start;
+  font-weight: 700;
+  color: t.$navy;
+  @include m.touch-area;
+}
+
+.sources {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sourcesLabel {
+  @include m.label-font(700, 16px);
+  color: t.$ink-strong;
 }
 
 .quote {

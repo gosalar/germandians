@@ -63,7 +63,10 @@ test('unsupported claims and the team size are absent from every site page', asy
 
 test('audience size, direct guidance and intake places are told apart', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#community')).not.toContainText('22,000');
+  // The audience figure carries one label wherever it appears.
+  await expect(page.locator('#community')).toContainText('22,000+');
+  await expect(page.locator('#community')).toContainText(AUDIENCE_LABEL);
+  await expect(page.locator('#top')).not.toContainText('22,000');
   await expect(page.locator('#top')).not.toContainText(TRACK_RECORD);
   await expect(page.locator('#top')).toContainText('Winter 2027/28 · 30 places.');
   await expect(page.locator('#story')).toHaveCount(0);
@@ -82,11 +85,16 @@ test('the real case is separate from the short comparison and claims no cause', 
   await expect(sop.getByRole('heading', { name: 'Before' })).toBeVisible();
   await expect(sop.getByRole('heading', { name: 'After' })).toBeVisible();
   await expect(sop.getByRole('heading', { name: 'Grades weren’t the whole story' })).toBeVisible();
-  await expect(sop).toContainText('These outcomes don’t tell us why either decision was made.');
+  await expect(sop).toContainText('The applicant with the higher CGPA wasn’t admitted. The applicant with the lower CGPA was.');
+  await expect(sop).not.toContainText('These outcomes don’t tell us why either decision was made.');
+  // The revision example is labelled as invented and names each change in a sticker.
+  await expect(sop).toContainText('Illustrative example. The student and details are invented.');
+  await expect(sop.locator('mark')).toHaveCount(4);
+  await expect(sop).toContainText('Links it to the course');
   await expect(sop).toContainText('Two students applied to the same German technical university in the Winter 2025 cycle.');
   await expect(sop).not.toContainText(/same programme|declined|withheld|permission|anonymous/i);
   await expect(sop).toContainText('Applicant B · Mentored by Germandians');
-  await expect(sop).toContainText('You approve the final version.');
+  await expect(sop).toContainText('Nothing is submitted until you’ve approved the final version.');
   await expect(sop.getByText('Not admitted', { exact: true })).toBeVisible();
   await expect(sop.getByText('Admitted', { exact: true })).toBeVisible();
   await expect(sop.getByRole('button', { name: 'Replay stamp animation' })).toHaveCount(0);

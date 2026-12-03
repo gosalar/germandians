@@ -36,7 +36,8 @@ test('opening actions and section roles stay distinct', async ({ page }) => {
   await expect(page.locator('#dmat')).toHaveCount(0);
   await expect(page.locator('#community')).toContainText('On Instagram and in our WhatsApp community, people ask us about studying in Germany.');
   await expect(page.locator('#community').getByRole('heading', { level: 2 })).not.toHaveText('Explore the community');
-  await expect(page.getByRole('link', { name: 'Explore the free tools' })).toHaveAttribute('href', '/tools');
+  await expect(page.locator('#community')).toContainText('Community audience on Instagram and WhatsApp');
+  await expect(page.getByRole('region', { name: 'Plan every step yourself, free.' }).getByRole('link', { name: 'See all free tools' })).toHaveAttribute('href', '/tools');
   await expect(page.locator('#why')).not.toContainText('22,000');
   await expect(page.locator('#why')).not.toContainText('Up to 70');
 });

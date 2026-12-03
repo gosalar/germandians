@@ -193,7 +193,7 @@ test('Home sections retain the exact shared wording after constant extraction', 
   await ready(page);
 
   await expect(page.locator('#why')).toContainText(MENTOR_INTRO);
-  await expect(page.locator('#sop')).toContainText('You approve the final version.');
+  await expect(page.locator('#sop')).toContainText('Nothing is submitted until you’ve approved the final version.');
 
   await page.goto('/faq');
   await ready(page);
