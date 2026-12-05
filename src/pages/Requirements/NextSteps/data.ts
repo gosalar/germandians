@@ -110,7 +110,7 @@ export const STEP_COPY: { readonly [Id in StepId]: StepWording } = {
     source: SOURCES.dmat,
   },
   'dmat-mixed-degree': {
-    text: `An integrated or dual degree counts for dMAT if a component or major is in one of the ${DMAT.fieldsName}. Confirm with APS whether yours does.`,
+    text: `${DMAT.integratedField} If it is unclear whether that component is in one of the ${DMAT.fieldsName}, confirm with APS India before booking.`,
     source: SOURCES.dmat,
   },
   'dmat-may-need': {

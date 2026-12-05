@@ -60,7 +60,7 @@ const DMAT_ROWS: readonly { row: string; answers: Answers; label: string; phrase
   { row: '3 registered before the transition date', answers: [['field', 'One of the dMAT fields'], ['aps', 'Applied, waiting'], ['apsDate', 'Yes']], label: 'Does not apply', phrase: /before \d+ \w+ \d{4}, that APS procedure does not need dMAT/ },
   { row: '4 confirmed programme', answers: [['field', 'One of the dMAT fields'], ['confirmedProgramme', 'Yes']], label: 'Check', phrase: 'Confirm with APS that your programme counts' },
   { row: '5 early semesters', answers: [['stage', 'Still studying or exams outstanding'], ['length', '3-year'], ['field', 'One of the dMAT fields'], ['semesters', 'Yes']], label: 'Check', phrase: 'Count your semesters again' },
-  { row: '6 a mix', answers: [['field', 'Integrated or dual, partly a dMAT field']], label: 'Check', phrase: 'An integrated or dual degree counts for dMAT' },
+  { row: '6 a mix', answers: [['field', 'Integrated or dual, unsure which field counts']], label: 'Check', phrase: 'For an integrated or dual degree, check the bachelor’s component, not the master’s.' },
   { row: '7 a field on the list', answers: [['field', 'One of the dMAT fields']], label: 'Do next', phrase: 'you may need dMAT' },
   { row: '8 field not sure', answers: [['field', 'Not sure']], label: 'Find out', phrase: 'Find out whether your degree is in one of the dMAT fields' },
   { row: '8 field unanswered, APS answered', answers: [['aps', 'Not started']], label: 'Find out', phrase: 'Find out whether your degree is in one of the dMAT fields' },
@@ -88,6 +88,29 @@ test('each dMAT outcome row gives its label and wording, and "Not sure" on a fol
   await expect(labelOf(step(page, 'Check the exemption you are unsure about'))).toHaveText('Find out');
   await expect(slip(page)).not.toContainText('Does not apply');
   await expect(slip(page)).not.toContainText('that APS procedure does not need dMAT');
+});
+
+test('the field question and guide use the bachelor’s component to assess integrated degrees', async ({ page }) => {
+  const field = questions(page).getByRole('group', { name: QUESTION.field });
+  const bachelorRule = 'For an integrated or dual degree, check the bachelor’s component, not the master’s.';
+  await expect(field).toContainText(bachelorRule);
+  await expect(field).toContainText('All B.Tech and B.Eng degrees, regardless of specialisation.');
+  await expect(field).toContainText('the official degree, programme or major is explicitly designated as engineering');
+  await expect(page.locator('#aps-dmat')).toContainText(bachelorRule);
+
+  // A B.Eng bachelor’s component counts even when its master’s component is in another field.
+  await answer(page, [['field', 'One of the dMAT fields']]);
+  await expect(labelOf(step(page, 'you may need dMAT'))).toHaveText('Do next');
+  // A qualifying master’s component alone doesn’t count if the bachelor’s component is outside the fields.
+  await answer(page, [['field', 'Something else']]);
+  await expect(labelOf(step(page, 'If your degree is outside the dMAT fields'))).toHaveText('Does not apply');
+  // Unclear designations stay unresolved and point the student to APS, not to booking.
+  await answer(page, [['field', 'Integrated or dual, unsure which field counts']]);
+  await expect(labelOf(step(page, bachelorRule))).toHaveText('Check');
+  await expect(step(page, bachelorRule)).toContainText('confirm with APS India before booking');
+  await answer(page, [['confirmedProgramme', 'Yes']]);
+  await expect(step(page, bachelorRule)).toHaveCount(0);
+  await expect(step(page, 'Confirm with APS that your programme counts')).toHaveCount(1);
 });
 
 test('only passing both JEE exams qualifies for the dMAT exemption, and a hidden JEE answer clears', async ({ page }) => {
@@ -288,7 +311,8 @@ test('the phone flow works by keyboard and nothing covers the focused control', 
   await page.keyboard.press('Enter');
   await expect(stepper).toContainText('Question 3 of 6');
   await expect(group('field')).toBeFocused();
-  await expect(group('field')).toContainText('B.Tech/B.Eng');
+  await expect(group('field')).toContainText('All B.Tech and B.Eng degrees');
+  await expect(group('field')).toContainText('check the bachelor’s component, not the master’s');
 
   // An answer that opens follow-ups stays, until they are answered.
   await option(page, 'field', 'One of the dMAT fields').press('Enter');
