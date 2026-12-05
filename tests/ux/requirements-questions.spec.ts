@@ -311,7 +311,8 @@ test('the phone flow works by keyboard and nothing covers the focused control', 
   await page.keyboard.press('Enter');
   await expect(stepper).toContainText('Question 3 of 6');
   await expect(group('field')).toBeFocused();
-  await expect(group('field')).toContainText('B.Tech/B.Eng');
+  await expect(group('field')).toContainText('All B.Tech and B.Eng degrees');
+  await expect(group('field')).toContainText('check the bachelor’s component, not the master’s');
 
   // An answer that opens follow-ups stays, until they are answered.
   await option(page, 'field', 'One of the dMAT fields').press('Enter');
