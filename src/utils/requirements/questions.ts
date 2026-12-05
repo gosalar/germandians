@@ -40,7 +40,7 @@ export const REQUIREMENT_QUESTIONS = [
     options: [
       { value: 'dmat-field', label: `One of the ${DMAT.fieldsName}` },
       { value: 'other-field', label: 'Something else' },
-      { value: 'mix', label: 'Integrated or dual, partly a dMAT field' },
+      { value: 'mix', label: 'Integrated or dual, unsure which field counts' },
       { value: NOT_SURE, label: 'Not sure' },
     ],
   },

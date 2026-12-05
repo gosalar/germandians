@@ -11,7 +11,7 @@ export interface OfficialSource {
 const reviewed = '12 November 2026';
 
 export const SOURCES = {
-  dmat: { label: 'APS India: dMAT rules', url: 'https://aps-india.de/dmat/', reviewed: '29 November 2026' },
+  dmat: { label: 'APS India: dMAT rules', url: 'https://aps-india.de/dmat/', reviewed: '5 December 2026' },
   test: { label: 'g.a.s.t.: dMAT schedule', url: 'https://www.d-mat.de/en/dmat-in-india/', reviewed: '21 November 2026' },
   // Read for the dMAT guide and the practice page; each keeps the date it was read.
   dmatFaq: { label: 'g.a.s.t.: dMAT questions and answers for graduates in India', url: 'https://www.d-mat.de/en/faq-graduate-students-india/', reviewed: '17 November 2026' },
@@ -292,6 +292,8 @@ const DMAT_SEQUENCE = {
   otherDocuments: 'Send all your other academic documents with your first APS submission.',
 } as const;
 
+const DMAT_INTEGRATED_FIELD = 'For an integrated or dual degree, check the bachelor’s component, not the master’s.';
+
 export const DMAT = {
   /** What dMAT is, as the APS India dMAT page (`SOURCES.dmat`) and g.a.s.t.'s own dMAT page (`SOURCES.test`) both describe it. */
   about: 'dMAT (the digital Master Test) is a standardised academic aptitude test for master’s applicants, run by an organisation called g.a.s.t.',
@@ -299,7 +301,8 @@ export const DMAT = {
   summary: `From the summer semester 2027 intake onwards, dMAT is part of the APS documents for Indian master’s applicants whose bachelor’s degree is in certain fields. Exemptions include applicants who passed ${DMAT_RULE_VALUES.jeeExams}.`,
   /** The one name for the fields the rule lists, wherever the page refers to them. */
   fieldsName: 'dMAT fields',
-  fields: 'All B.Tech/B.Eng degrees; other engineering degrees; commerce, accounting, finance, economics; business/management; tourism, travel and hospitality. Integrated or dual degrees count if a component or major falls in these fields.',
+  fields: `All B.Tech and B.Eng degrees, regardless of specialisation. For other degree titles, engineering counts only if the official degree, programme or major is explicitly designated as engineering. The other fields are commerce, accounting, finance, economics, business, management, tourism, travel and hospitality. ${DMAT_INTEGRATED_FIELD}`,
+  integratedField: DMAT_INTEGRATED_FIELD,
   /** Who is exempt: the lead-in, then one entry per group. */
   exemptionsLead: 'Under the current rules, dMAT does not apply to:',
   exemptions: [
