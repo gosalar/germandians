@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { SOURCES } from '../../src/utils/applicationFacts.ts';
+
 test.describe('touch source links', () => {
   test.use({ hasTouch: true });
   test('official source links have a 44px touch target', async ({ page }) => {
@@ -64,7 +66,7 @@ test('the FAQ gives the one-line dMAT rule with its source and links to the guid
   await expect(question).toHaveAttribute('open', '');
   const answer = question.locator(':scope > div');
   await expect(answer).toContainText('both JEE Main and JEE Advanced');
-  await expect(answer).toContainText('Last reviewed 29 November 2026');
+  await expect(answer).toContainText(`Last reviewed ${SOURCES.dmat.reviewed}`);
   await expect(answer.getByRole('link', { name: 'APS India: dMAT rules' })).toBeVisible();
   // The full rule, its dates and the fee are in the guide topic, not in the answer.
   for (const detail of ['16 January 2027', '13 March 2027', '€150', 'officially confirmed exchange']) {
